@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Portfolio scolastico per l'esame del percorso di operatore informatico.">
+  <title>Extra · Portfolio informatico</title>
+  <link rel="icon" href="img/icona.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body data-pagina="extra">
+  <a class="salta-contenuto" href="#contenuto">Vai al contenuto</a>
+  <!-- Il menu è uguale in tutte le pagine. -->
+  <header class="intestazione">
+    <div class="menu-contenitore">
+      <a class="marchio" href="index.html" aria-label="Portfolio, pagina Home"><span class="simbolo" aria-hidden="true">✳</span> portfolio<span class="punto">/</span></a>
+      <nav aria-label="Menu principale">
+        <a href="index.html">Home</a>
+        <a href="cv.html">CV</a>
+        <a href="stage.html">Stage</a>
+
+        <a href="extra.html" aria-current="page">Extra</a>
+        <a href="gioco.html">Gioco</a>
+      </nav>
+    </div>
+  </header>
+  <main id="contenuto">
+    <p id="stato-caricamento" class="avviso" role="status">Caricamento dei contenuti dal foglio...</p>
+    <p id="messaggio-errore" class="errore" role="alert" hidden></p>
+    <p id="avviso-esempi" class="avviso-esempi" hidden>Sottolineato in verde = ancora da personalizzare.</p>
+    <noscript><p class="errore">Attiva JavaScript per leggere i contenuti da Google Fogli.</p></noscript>
+    <div class="testata-pagina"><p class="occhiello">Il mio spazio personale</p><h1 id="titolo-extra"></h1><p id="introduzione-extra"></p></div>
+    <div id="lista-extra" class="griglia"></div>
+  </main>
+  <!-- Anche i contatti e il logo arrivano dal tab Home. -->
+  <footer>
+    <div class="footer-contenuto">
+      <div><h2 class="footer-titolo">Parliamone.</h2><p id="firma" class="firma"></p><div id="contatti"></div><p id="errore-contatti" hidden>Contatti non disponibili: ricarica la pagina.</p></div>
+      <div id="scuola" class="scuola"></div>
+    </div>
+    <div class="footer-base"><span>Portfolio di esame · HTML, CSS e JavaScript</span><a href="#contenuto">Torna al contenuto</a></div>
+  </footer>
+</body>
+</html>

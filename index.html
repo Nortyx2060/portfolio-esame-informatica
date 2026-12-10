@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Portfolio scolastico per l'esame del percorso di operatore informatico.">
+  <title>Home · Portfolio informatico</title>
+  <link rel="icon" href="img/icona.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body data-pagina="home">
+  <a class="salta-contenuto" href="#contenuto">Vai al contenuto</a>
+  <!-- Il menu è uguale in tutte le pagine. -->
+  <header class="intestazione">
+    <div class="menu-contenitore">
+      <a class="marchio" href="index.html" aria-label="Portfolio, pagina Home"><span class="simbolo" aria-hidden="true">✳</span> portfolio<span class="punto">/</span></a>
+      <nav aria-label="Menu principale">
+        <a href="index.html" aria-current="page">Home</a>
+        <a href="cv.html">CV</a>
+        <a href="stage.html">Stage</a>
+
+        <a href="extra.html">Extra</a>
+        <a href="gioco.html">Gioco</a>
+      </nav>
+    </div>
+  </header>
+  <main id="contenuto">
+    <p id="stato-caricamento" class="avviso" role="status">Caricamento dei contenuti dal foglio...</p>
+    <p id="messaggio-errore" class="errore" role="alert" hidden></p>
+    <p id="avviso-esempi" class="avviso-esempi" hidden>Sottolineato in verde = ancora da personalizzare.</p>
+    <noscript><p class="errore">Attiva JavaScript per leggere i contenuti da Google Fogli.</p></noscript>
+    <section class="hero">
+      <div class="hero-testo">
+        <p class="occhiello">Il mio spazio online · Informatica</p>
+        <h1 id="nome"></h1>
+        <p id="qualifica" class="qualifica"></p>
+        <p id="presentazione-testo" class="introduzione"></p>
+        <div class="azioni"><a class="pulsante" href="cv.html">Il mio percorso</a><a class="pulsante secondario" href="gioco.html">Prova il gioco</a></div>
+      </div>
+      <div class="hero-visuale"><div class="decorazione-orbita" aria-hidden="true"></div><div id="ritratto" class="ritratto"></div><div class="visuale-base"><span>Portfolio personale</span><span aria-hidden="true">✳</span></div></div>
+    </section>
+    <section class="sezione" aria-labelledby="titolo-passioni">
+      <div class="titolo-sezione"><p class="occhiello">Fuori da scuola</p><h2 id="titolo-passioni">Passioni</h2></div>
+      <div id="lista-passioni" class="griglia"></div>
+    </section>
+    <section class="sezione competenze-sezione" aria-labelledby="titolo-competenze">
+      <div class="titolo-sezione"><p class="occhiello">Quello che sto imparando</p><h2 id="titolo-competenze">Cosa so fare</h2><p>I livelli sono un'autovalutazione del mio percorso.</p></div>
+      <div id="lista-competenze" class="competenze"></div>
+    </section>
+  </main>
+  <!-- Anche i contatti e il logo arrivano dal tab Home. -->
+  <footer>
+    <div class="footer-contenuto">
+      <div><h2 class="footer-titolo">Parliamone.</h2><p id="firma" class="firma"></p><div id="contatti"></div><p id="errore-contatti" hidden>Contatti non disponibili: ricarica la pagina.</p></div>
+      <div id="scuola" class="scuola"></div>
+    </div>
+    <div class="footer-base"><span>Portfolio di esame · HTML, CSS e JavaScript</span><a href="#contenuto">Torna al contenuto</a></div>
+  </footer>
+</body>
+</html>

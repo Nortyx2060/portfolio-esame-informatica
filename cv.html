@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Portfolio scolastico per l'esame del percorso di operatore informatico.">
+  <title>CV · Portfolio informatico</title>
+  <link rel="icon" href="img/icona.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body data-pagina="cv">
+  <a class="salta-contenuto" href="#contenuto">Vai al contenuto</a>
+  <!-- Il menu è uguale in tutte le pagine. -->
+  <header class="intestazione">
+    <div class="menu-contenitore">
+      <a class="marchio" href="index.html" aria-label="Portfolio, pagina Home"><span class="simbolo" aria-hidden="true">✳</span> portfolio<span class="punto">/</span></a>
+      <nav aria-label="Menu principale">
+        <a href="index.html">Home</a>
+        <a href="cv.html" aria-current="page">CV</a>
+        <a href="stage.html">Stage</a>
+
+        <a href="extra.html">Extra</a>
+        <a href="gioco.html">Gioco</a>
+      </nav>
+    </div>
+  </header>
+  <main id="contenuto">
+    <p id="stato-caricamento" class="avviso" role="status">Caricamento dei contenuti dal foglio...</p>
+    <p id="messaggio-errore" class="errore" role="alert" hidden></p>
+    <p id="avviso-esempi" class="avviso-esempi" hidden>Sottolineato in verde = ancora da personalizzare.</p>
+    <noscript><p class="errore">Attiva JavaScript per leggere i contenuti da Google Fogli.</p></noscript>
+    <div class="testata-pagina"><p class="occhiello">Il mio percorso</p><h1>Curriculum vitae</h1><p>Formazione, competenze ed esperienze.</p></div>
+    <section class="sezione" aria-labelledby="titolo-dati"><h2 id="titolo-dati">Informazioni personali</h2><dl id="lista-dati" class="dati-personali"></dl></section>
+    <section class="sezione" aria-labelledby="titolo-istruzione"><h2 id="titolo-istruzione">Istruzione</h2><div id="lista-istruzione" class="timeline"></div></section>
+    <section class="sezione" aria-labelledby="titolo-esperienza"><h2 id="titolo-esperienza">Esperienze di lavoro</h2><div id="lista-esperienza" class="timeline"></div></section>
+  </main>
+  <!-- Anche i contatti e il logo arrivano dal tab Home. -->
+  <footer>
+    <div class="footer-contenuto">
+      <div><h2 class="footer-titolo">Parliamone.</h2><p id="firma" class="firma"></p><div id="contatti"></div><p id="errore-contatti" hidden>Contatti non disponibili: ricarica la pagina.</p></div>
+      <div id="scuola" class="scuola"></div>
+    </div>
+    <div class="footer-base"><span>Portfolio di esame · HTML, CSS e JavaScript</span><a href="#contenuto">Torna al contenuto</a></div>
+  </footer>
+</body>
+</html>

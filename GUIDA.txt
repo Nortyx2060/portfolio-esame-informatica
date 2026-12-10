@@ -1,0 +1,121 @@
+PORTFOLIO PER L'ESAME - GUIDA RAPIDA
+
+1. DOVE SONO I FILE
+index.html = Home; cv.html = curriculum; stage.html = stage;
+extra.html = progetti personali;
+gioco.html = minigioco. Tutte le pagine usano style.css e script.js.
+Le immagini sono nella cartella img. Non servono framework o librerie.
+
+2. COME APRIRE IL SITO
+In Visual Studio Code, fai clic destro su index.html e scegli Open with Live Server.
+Apri il sito da http://localhost o http://127.0.0.1, non facendo doppio clic sul file.
+Se hai Node installato puoi anche eseguire: node strumenti/server.cjs
+e aprire http://127.0.0.1:5500/ nel browser.
+
+3. DOVE MODIFICARE I CONTENUTI
+https://docs.google.com/spreadsheets/d/1IxgKrVoTP86rT9Ef6wdsmF7xWVp5WCf37i9ucR5rYNs/edit
+Ogni tab alimenta la pagina con lo stesso nome. Gioco contiene le impostazioni;
+Livello contiene la griglia del gioco. Home contiene anche i contatti del footer.
+Non cambiare l'ID del documento o le intestazioni della riga 1.
+Il foglio attuale risponde già pubblicamente in CSV attraverso il collegamento
+gviz usato in script.js. Per un foglio diverso puoi anche usare File > Condividi >
+Pubblica sul web > singolo foglio > CSV. La pubblicazione rende i dati pubblici.
+Per aggiornare il sito cambia una cella, aspetta qualche secondo e ricarica la pagina.
+Google può impiegare un po' di tempo per aggiornare la risposta CSV.
+
+4. LE SOTTOLINEATURE VERDI
+Indicano dati di esempio da sostituire, non attività o esperienze confermate.
+La colonna esempio contiene i nomi dei campi inventati, separati da punto e virgola.
+Esempio: relazione;competenze significa che quei due campi sono dimostrativi.
+Quando sostituisci un campo con il tuo contenuto vero, togli il suo nome da esempio.
+Se tutta la riga è tua, svuota esempio. La sottolineatura scompare al caricamento.
+Nel foglio i campi di esempio hanno anche uno sfondo verde chiaro.
+
+5. COSA DEVI PERSONALIZZARE PRIMA DELL'ESAME
+- Sostituisci l'illustrazione della Home con la tua foto, se vuoi pubblicarla.
+  Mettila in img e scrivi il nome del file nella colonna immagine.
+- Le foto delle passioni sono immagini illustrative con licenza Unsplash.
+  Non rappresentano lavori realizzati da te; le fonti sono in img/fonti.txt.
+- Stage: riscrivi la relazione con parole tue. La traccia è soltanto un esempio.
+  Conferma anche ruolo e competenze, attualmente dimostrativi.
+- Extra: sostituisci le tre schede di esempio con progetti o hobby tuoi.
+- Controlla gli anni scolastici del CV: ho conservato quelli del foglio originale.
+- Il progetto Bocconi resta un'attività scolastica, come indicato da te nel CV.
+- Il footer usa città ed email scolastica già presenti nel foglio. Verifica che
+  l'email sia corretta; indirizzo di casa e cellulare personale non vengono mostrati.
+- Non mettere password, dati di clienti o nomi di tutor/compagni nel foglio pubblico.
+  Usa foto e materiali di altre persone solo se hai il permesso di pubblicarli.
+
+6. COME LEGGERE IL CODICE ALL'ESAME
+HTML: definisce menu, sezioni e contenitori vuoti. I testi personali non sono nell'HTML.
+CSS: sceglie sfondo scuro, colore blu, spazi, schede e sottolineature verdi.
+JavaScript, prima parte: fetch richiede il CSV; leggiCSV separa righe e celle;
+leggiFoglio usa le intestazioni per creare una lista di oggetti.
+JavaScript, parte centrale: una funzione per pagina crea gli elementi e assegna
+i valori con textContent. Le celle vuote non producono elementi inutili.
+JavaScript, parte finale: il gioco legge colori e numeri da Gioco e la mappa da
+Livello. Canvas disegna; le collisioni fermano il personaggio contro i muri.
+avvia legge data-pagina dal body e sceglie quale tab e quale funzione usare.
+
+7. IL GIOCO
+Frecce oppure A/D = movimento; spazio, W o freccia su = salto.
+Clicca sul livello per usare i tasti. Invio o Ricomincia azzerano la partita.
+Il modello ha 12 righe, 24 colonne e 10 monete. Una casella misura 32 pixel.
+Simboli: # muro, o moneta, ^ spuntoni, P partenza, F arrivo.
+Livello non ha intestazioni: la prima riga del foglio fa già parte della mappa.
+Deve esserci una sola P e una sola F, dentro il bordo. Il bordo è sempre solido.
+Prima dell'ultimo salto avvicinati al bordo destro della piattaforma.
+velocita e salto sono pixel per aggiornamento; gravita viene divisa per 10.
+requestAnimationFrame aggiorna il disegno; la simulazione procede a 60 passi al secondo.
+
+8. SE I DATI NON CARICANO
+Controlla nell'ordine: accesso pubblico al foglio, link e nome del tab, formato CSV,
+intestazioni identiche a quelle elencate in script.js. Poi ricarica la pagina.
+Il messaggio rosso indica anche il dettaglio dell'errore.
+Per un'immagine usa solo il nome del file locale, ad esempio passione1.jpg.
+I nomi devono coincidere anche nelle maiuscole e nelle estensioni su GitHub Pages.
+I pulsanti delle schede compaiono solo per link http:// o https:// validi.
+
+9. GITHUB PAGES
+Carica nella radice di un repository pubblico i cinque HTML, style.css, script.js,
+.nojekyll e l'intera cartella img, compreso fonti.txt. Non caricare backup o strumenti.
+Nel repository apri Settings > Pages > Deploy from a branch > main > /(root) > Save.
+Aspetta il completamento della pubblicazione e apri il collegamento restituito da GitHub.
+Non servono comandi di compilazione. Il file .gitignore esclude le copie di lavoro.
+
+10. CINQUE DOMANDE POSSIBILI DELLA COMMISSIONE
+1) Come arrivano i dati dal foglio al sito?
+   Il browser scarica un CSV, JavaScript lo legge e riempie i contenitori della pagina.
+2) Che cosa fa fetch e perché usi await?
+   fetch richiede una risorsa online; await aspetta la risposta senza bloccare la pagina.
+3) Perché usi textContent?
+   Inserisce testo: un contenuto del foglio non viene interpretato come codice HTML.
+4) Perché usi un unico CSS e un unico JavaScript?
+   Le pagine condividono stile e funzioni, quindi posso correggere un punto solo.
+5) Come funziona il minigioco?
+   Ogni cella è una casella. A ogni passo aggiorno posizione e collisioni, poi ridisegno.
+
+11. PICCOLI ESERCIZI PER PREPARARTI
+Prova a spiegare una chiamata a campo, poi cambia il titolo di una scheda nel foglio.
+Modifica --blu in style.css e osserva cosa cambia. Infine cambia vite da 3 a 4 nel
+tab Gioco, ricarica e spiega perché non hai dovuto modificare il JavaScript.
+
+Le copie dei file iniziali e dei dati originali sono in backup, esclusa dalla pubblicazione.
+Gli strumenti di verifica sono locali e non sono necessari al funzionamento del sito.
+
+12. STATO DELLA CONSEGNA
+Le cinque pagine sono state aperte da un server locale e leggono i dati pubblici.
+Menu, immagini e sottolineature verdi sono stati controllati.
+Una modifica temporanea al titolo Extra è apparsa sul sito; il titolo è stato ripristinato.
+Il gioco raggiunge la bandiera; monete, vite e riavvio sono stati verificati.
+Repository: https://github.com/Nortyx2060/portfolio-esame-informatica
+Sito: https://nortyx2060.github.io/portfolio-esame-informatica/
+
+AGGIORNAMENTO GRAFICO
+Il nome nella Home è diviso in due span: uno per il primo nome, uno per il resto.
+I testi vengono sempre dal foglio e sono inseriti con textContent.
+La nuova grafica usa CSS Grid, sfumature e un piccolo movimento CSS della cornice.
+Lavori è stato tolto dal sito. I vecchi file sono archiviati in backup/sezione-lavori.
+Il tab Lavori del foglio è nascosto, così non si perdono i dati.
+Le righe del foglio hanno ora un'altezza normale. I testi lunghi mostrano un'anteprima:
+fai doppio clic sulla cella o usa la barra della formula per leggerli e modificarli.
