@@ -723,6 +723,8 @@ function preparaInterfaccia() {
     finestra.setAttribute("aria-busy", "true");
     const url = new URL(elemento.href);
     url.searchParams.set("modulo", "1");
+    // Chiedo la pagina aggiornata, anche se il browser conserva una copia vecchia.
+    url.searchParams.set("v", "ologrammi-2");
     contenuto.src = url.href;
     finestra.showModal();
     finestra.animate(
