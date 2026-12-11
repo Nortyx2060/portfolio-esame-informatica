@@ -111,68 +111,73 @@ Il gioco raggiunge la bandiera; monete, vite e riavvio sono stati verificati.
 Repository: https://github.com/Nortyx2060/portfolio-esame-informatica
 Sito: https://nortyx2060.github.io/portfolio-esame-informatica/
 
-PANNELLO JARVIS - COME USARLO E SPIEGARLO
+PANNELLO JARVIS - ROTAZIONE, ANTEPRIME E PROFONDITÀ
 
-All'ingresso ci sono cinque pannelli: Home, CV, Stage, Extra e Gioco.
-Le schede sono più grandi, luminose e disegnate come superfici olografiche.
-Il carattere principale è Bahnschrift, già presente in Windows.
+La schermata iniziale mostra Home, CV, Stage, Extra e Gioco.
+Il cilindro gira in modo continuo quando il puntatore non è sopra le schede.
+Passando sulla superficie di una scheda, il movimento automatico si ferma.
+Gli spazi vuoti e le decorazioni non mettono in pausa la rotazione.
 
-SELEZIONE E MOUSE
+TRASCINAMENTO E APERTURA
 
-La selezione automatica porta al centro un modulo alla volta, ogni pochi secondi.
-Il movimento parte e si ferma gradualmente, senza lasciare il cilindro a metà.
-Solo la vera superficie di una scheda mette in pausa la selezione automatica.
-Il puntatore attraversa gli spazi vuoti, la griglia, gli anelli e le altre luci.
-Passando sul pannello laterale a destra o a sinistra, lo porti al centro.
-Puoi anche usare i numeri, le frecce oppure la rotellina sopra una scheda.
-Il movimento non è più libero: ogni comando seleziona un modulo preciso.
+Tieni premuto il tasto sinistro e trascina verso destra o sinistra.
+Il cilindro segue il movimento. Al rilascio allinea una scheda con un'animazione.
+Il rilascio dopo un trascinamento non viene interpretato come un clic.
+Puoi anche usare le frecce, i numeri o la rotellina per selezionare un modulo.
+Clicca la scheda centrale per aprire il contenuto completo con lo zoom.
+Esci dal modulo oppure Esc riportano al cilindro.
+Per vedere un'altra sezione devi prima uscire dal modulo già aperto.
 
-APERTURA E USCITA
+LE ANTEPRIME
 
-Clicca il pannello centrale per ingrandirlo e aprirne il contenuto.
-La finestra aperta non contiene collegamenti agli altri moduli.
-Esci dal modulo oppure Esc ti riportano al cilindro; da lì scegli un'altra scheda.
-I collegamenti nella Home aperta portano soltanto alle sue passioni e competenze.
-Un progetto con un link esterno può ancora aprirsi in una nuova scheda del browser.
+Home mostra nome, qualifica e immagini delle passioni.
+CV mostra gli ultimi due percorsi di istruzione e le lingue.
+Stage mostra l'azienda, il ruolo e lo spazio per il prossimo stage.
+Extra mostra le immagini e i titoli delle schede personali.
+Gioco mostra una miniatura del vero livello, con muri, monete e bandiera.
+Anche i conteggi nelle schede vengono calcolati dai dati del foglio.
+Le immagini di esempio hanno un bordo verde nelle miniature.
+Se l'anteprima non si carica compare un messaggio; puoi comunque aprire il modulo.
 
 COME FUNZIONA IL CODICE
 
-1. HTML: gli slot sono collegamenti alle cinque pagine.
-   Il dialog è la finestra che si apre; l'iframe mostra il modulo scelto.
-   Testi personali e contenuti delle pagine arrivano ancora da Google Fogli.
+1. HTML: ogni slot ha una faccia, un bordo inferiore e un contenitore per l'anteprima.
+   Il dialog contiene l'iframe che apre una delle cinque pagine reali.
+   Il parametro ?modulo=1 evita di mostrare un secondo pannello nella finestra.
 
-2. CSS: perspective crea la profondità e translateZ allontana le schede
-   dal centro. rotateY le dispone intorno al cilindro: 360 / 5 = 72 gradi.
-   La luce, le righe sottili e i bordi disegnano l'effetto olografico.
+2. CSS: perspective crea la profondità e rotateY dispone le schede sul cilindro.
+   La faccia, il retro e i bordi sono piani separati grazie a preserve-3d.
+   Il retro è 22 pixel dietro alla faccia: lo spessore si vede sulle schede laterali.
 
-3. Mouse: la scena ha pointer-events: none; le schede hanno pointer-events: auto.
-   Solo le schede ricevono il passaggio del puntatore. Il loro contorno ritagliato
-   con clip-path coincide con la parte visibile, anche negli angoli.
+3. Mouse: pointerenter e pointerleave fermano e riavviano il movimento automatico.
+   Le decorazioni non ricevono il puntatore; la faccia delle schede sì.
+   pointerdown registra il tasto sinistro, pointermove cambia l'angolo,
+   pointerup termina il gesto e sceglie la scheda da allineare.
 
-4. Movimento: seleziona sceglie un angolo preciso per il modulo richiesto.
-   requestAnimationFrame aggiorna l'angolo tra partenza e arrivo.
-   Una curva basata sul coseno rende graduali accelerazione e rallentamento.
+4. Movimento: requestAnimationFrame aggiorna l'angolo usando il tempo trascorso.
+   Per il giro automatico uso 0.006 gradi per millisecondo.
+   Per il trascinamento uso 0.24 gradi per pixel di spostamento del mouse.
+   La curva basata sul coseno rende graduale l'allineamento finale.
 
-5. Apertura: apriModulo assegna all'iframe il collegamento della pagina,
-   con ?modulo=1. Questo parametro evita di mostrare un secondo pannello.
-   L'animazione ingrandisce la finestra dalla posizione della scheda.
+5. Dati: caricaAnteprime legge i tab con la stessa funzione leggiFoglio.
+   Home sfrutta i dati già caricati per la pagina, senza una seconda richiesta.
+   mostraAnteprima crea testi e immagini; i testi vengono inseriti con textContent.
 
-6. Chiusura: chiudiModulo riduce la finestra e svuota l'iframe.
+6. Gioco: la miniatura usa il tab Livello e gli stessi colori del gioco vero.
+   Il canvas dell'anteprima è un disegno fermo, non una seconda partita.
+   La partita vera viene caricata quando apri lo slot Gioco.
+
+7. Chiusura: chiudiModulo riduce la finestra e svuota l'iframe.
    In questo modo anche il minigioco smette di girare quando lo chiudi.
-   La stessa funzione viene usata da Esci dal modulo e dal tasto Esc.
+   La funzione è usata sia da Esci dal modulo sia dal tasto Esc.
 
 DOVE MODIFICARE
 
 I dati personali, gli stage e le passioni si modificano nel Google Foglio originale.
-Nel tab Stage c'è una seconda riga per lo stage in programma: completala
-con azienda, periodo, attività e relazione quando avrai le informazioni.
+Nel tab Stage c'è una seconda riga per lo stage in programma.
 I campi sottolineati in verde indicano gli esempi da personalizzare.
 Non cambiare l'ID del foglio o le intestazioni.
 Per i colori modifica le variabili all'inizio di style.css.
 Per le dimensioni cerca --larghezza-slot e --altezza-slot nello stesso file.
-attesaAutomatica in script.js indica i millisecondi di attesa tra due selezioni.
-durata, nella funzione seleziona, indica i millisecondi del singolo movimento.
-
-La grafica precedente è salvata in backup/prima-revisione-olografica.
+La grafica precedente è salvata in backup/prima-anteprime-3d.
 Lavori è stato tolto. I vecchi file sono archiviati in backup/sezione-lavori.
-Per leggere testi lunghi nel foglio fai doppio clic sulla cella o usa la barra della formula.

@@ -209,6 +209,7 @@ function mostraHome(dati) {
     blocco.append(etichetta, barra);
     document.getElementById("lista-competenze").appendChild(blocco);
   }
+  mostraAnteprima("home", dati);
   return presentazione ? 1 : 0;
 }
 
@@ -326,6 +327,13 @@ function preparaGriglia(righe) {
   return griglia;
 }
 
+function leggiColoriGioco(impostazioni) {
+  const base = { sfondo: "#0b1425", giocatore: "#68a5ff", piattaforme: "#2c466e", monete: "#ffd166", ostacoli: "#fb7185", bandiera: "#6ee7b7" };
+  const colori = {};
+  for (const nome of Object.keys(base)) colori[nome] = CSS.supports("color", impostazioni[nome] || "") ? impostazioni[nome] : base[nome];
+  return colori;
+}
+
 function mostraGioco(dati, righe) {
   const impostazioni = {};
   for (const riga of dati) impostazioni[riga.impostazione] = riga.valore;
@@ -341,9 +349,7 @@ function mostraGioco(dati, righe) {
   const griglia = preparaGriglia(righe);
   canvas.width = griglia[0].length * CASELLA;
   canvas.height = griglia.length * CASELLA;
-  const coloriBase = { sfondo: "#0b1425", giocatore: "#68a5ff", piattaforme: "#2c466e", monete: "#ffd166", ostacoli: "#fb7185", bandiera: "#6ee7b7" };
-  const colori = {};
-  for (const nome of Object.keys(coloriBase)) colori[nome] = CSS.supports("color", impostazioni[nome] || "") ? impostazioni[nome] : coloriBase[nome];
+  const colori = leggiColoriGioco(impostazioni);
   partita = {
     canvas, contesto, griglia, colori, monete: [], ostacoli: [],
     velocita: numeroGioco(impostazioni, "velocita", 4, 2, 8),
@@ -569,9 +575,125 @@ async function avvia() {
     console.error(errore);
   }
 }
+// ---------- ANTEPRIME: GLI STESSI DATI DELLE PAGINE ----------
+function datiAnteprima(pagina, etichette) {
+  const box = document.getElementById("dati-slot-" + pagina);
+  if (!box) return;
+  box.replaceChildren();
+  for (const testo of etichette) {
+    const etichetta = document.createElement("span");
+    etichetta.textContent = testo;
+    box.appendChild(etichetta);
+  }
+}
+
+function voceAnteprima(contenitore, riga, principale, secondario) {
+  const voce = document.createElement("div");
+  voce.className = "voce-anteprima";
+  campo(voce, "small", riga, secondario);
+  campo(voce, "strong", riga, principale);
+  contenitore.appendChild(voce);
+  return voce;
+}
+
+function miniatureAnteprima(contenitore, righe) {
+  const miniature = document.createElement("div");
+  miniature.className = "miniature-anteprima";
+  for (const riga of righe.slice(0, 3)) {
+    const miniatura = document.createElement("div");
+    if (eEsempio(riga, "immagine")) miniatura.className = "foto-esempio";
+    mostraImmagine(miniatura, riga, riga.titolo);
+    campo(miniatura, "span", riga, "titolo");
+    miniature.appendChild(miniatura);
+  }
+  contenitore.appendChild(miniature);
+}
+
+function mostraAnteprima(pagina, dati, livello) {
+  const box = document.getElementById("anteprima-" + pagina);
+  if (!box) return;
+  box.replaceChildren();
+  if (pagina === "home") {
+    const persona = dati.find(riga => riga.sezione === "presentazione");
+    if (persona) {
+      const profilo = document.createElement("div");
+      profilo.className = "profilo-anteprima";
+      if (eEsempio(persona, "immagine")) profilo.classList.add("foto-esempio");
+      mostraImmagine(profilo, persona, "Presentazione");
+      voceAnteprima(profilo, persona, "titolo", "sottotitolo");
+      box.appendChild(profilo);
+    }
+    const passioni = dati.filter(riga => riga.sezione === "passione");
+    miniatureAnteprima(box, passioni);
+    datiAnteprima(pagina, [passioni.length + " passioni", dati.filter(riga => riga.sezione === "competenza").length + " competenze"]);
+  }
+  if (pagina === "cv") {
+    const formazione = dati.filter(riga => riga.sezione === "istruzione");
+    for (const riga of formazione.slice(-2).reverse()) voceAnteprima(box, riga, "titolo", "periodo");
+    const lingue = dati.find(riga => riga.sezione === "dati" && riga.titolo.toLowerCase() === "lingue");
+    if (lingue) campo(box, "p", lingue, "testo", "lingue-anteprima");
+    datiAnteprima(pagina, [formazione.length + " percorsi", dati.filter(riga => riga.sezione === "esperienza").length + " esperienze"]);
+  }
+  if (pagina === "stage" && dati.length) {
+    const azienda = document.createElement("div");
+    azienda.className = "profilo-anteprima azienda-anteprima";
+    mostraImmagine(azienda, dati[0], dati[0].azienda);
+    voceAnteprima(azienda, dati[0], "azienda", "periodo");
+    box.appendChild(azienda);
+    campo(box, "p", dati[0], "ruolo", "ruolo-anteprima");
+    if (dati[1]) voceAnteprima(box, dati[1], "azienda", "periodo");
+    datiAnteprima(pagina, [dati.length + " schede stage", "Esperienze in azienda"]);
+  }
+  if (pagina === "extra") {
+    const schede = dati.filter(riga => riga.sezione === "scheda");
+    miniatureAnteprima(box, schede);
+    if (schede[0]) campo(box, "p", schede[0], "descrizione", "estratto-anteprima");
+    datiAnteprima(pagina, [schede.length + " progetti e passioni", "Spazio personale"]);
+  }
+  if (pagina === "gioco") {
+    const impostazioni = {};
+    for (const riga of dati) impostazioni[riga.impostazione] = riga.valore;
+    const titolo = dati.find(riga => riga.impostazione === "titolo");
+    if (titolo) campo(box, "strong", titolo, "valore", "titolo-anteprima");
+    const griglia = preparaGriglia(livello);
+    const colori = leggiColoriGioco(impostazioni);
+    const canvas = document.createElement("canvas");
+    canvas.className = "livello-anteprima";
+    canvas.width = griglia[0].length * 10;
+    canvas.height = griglia.length * 10;
+    canvas.setAttribute("aria-label", "Anteprima del livello letto da Google Fogli");
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = colori.sfondo;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    griglia.forEach((riga, y) => riga.forEach((simbolo, x) => {
+      if (simbolo === "#") { ctx.fillStyle = colori.piattaforme; ctx.fillRect(x * 10, y * 10, 10, 10); }
+      if (simbolo === "P") { ctx.fillStyle = colori.giocatore; ctx.fillRect(x * 10 + 2, y * 10 + 2, 6, 8); }
+      if (simbolo === "O") { ctx.fillStyle = colori.monete; ctx.beginPath(); ctx.arc(x * 10 + 5, y * 10 + 5, 2, 0, Math.PI * 2); ctx.fill(); }
+      if (simbolo === "^") { ctx.fillStyle = colori.ostacoli; ctx.beginPath(); ctx.moveTo(x * 10, y * 10 + 10); ctx.lineTo(x * 10 + 5, y * 10 + 3); ctx.lineTo(x * 10 + 10, y * 10 + 10); ctx.fill(); }
+      if (simbolo === "F") { ctx.fillStyle = colori.bandiera; ctx.fillRect(x * 10 + 2, y * 10, 6, 5); ctx.fillRect(x * 10 + 2, y * 10, 1, 10); }
+    }));
+    box.appendChild(canvas);
+    datiAnteprima(pagina, [griglia[0].length + " × " + griglia.length + " caselle", griglia.flat().filter(cella => cella === "O").length + " monete"]);
+  }
+  if (!box.children.length) box.textContent = "Nessun contenuto da mostrare.";
+}
+
+function caricaAnteprime() {
+  function erroreAnteprima(pagina) {
+    const box = document.getElementById("anteprima-" + pagina);
+    box.textContent = "Anteprima non disponibile. Apri il modulo per vedere il dettaglio.";
+  }
+  // Home usa i dati già caricati da mostraHome, senza una seconda richiesta.
+  for (const tab of ["CV", "Stage", "Extra"]) {
+    leggiFoglio(tab).then(dati => mostraAnteprima(tab.toLowerCase(), dati)).catch(() => erroreAnteprima(tab.toLowerCase()));
+  }
+  Promise.all([leggiFoglio("Gioco"), scaricaCSV("Livello")])
+    .then(([dati, livello]) => mostraAnteprima("gioco", dati, livello))
+    .catch(() => erroreAnteprima("gioco"));
+}
+
 // ---------- PANNELLO 3D ----------
 function preparaInterfaccia() {
-  // La pagina aperta nella finestra mostra solo il proprio contenuto.
   if (new URLSearchParams(location.search).get("modulo") === "1") {
     document.body.classList.add("vista-modulo");
     return;
@@ -580,8 +702,8 @@ function preparaInterfaccia() {
   if (!pannello) return;
   pannello.hidden = false;
   document.body.classList.add("pannello-attivo");
-
   const scena = document.getElementById("scena-cilindro");
+  const palcoscenico = pannello.querySelector(".palcoscenico");
   const cilindro = document.getElementById("cilindro");
   const slot = Array.from(cilindro.querySelectorAll(".slot"));
   const selettori = Array.from(pannello.querySelectorAll("[data-indice]"));
@@ -589,27 +711,17 @@ function preparaInterfaccia() {
   const contenuto = document.getElementById("contenuto-modulo");
   const pocoMovimento = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const passo = 360 / slot.length;
-  const attesaAutomatica = 4800;
   let selezionato = 0, angolo = 0, transizione = null, slotPuntato = null;
-  let prossimoCambio = performance.now() + attesaAutomatica;
-  let ultimaRotella = 0, ultimaSceltaX = -10000, ultimaSceltaY = -10000;
+  let ultimoTempo = 0, ripresaAutomatica = performance.now() + 1200, ultimaRotella = 0;
+  let trascinamento = null, ignoraClickFino = 0;
   let slotAperto = null, chiusuraInCorso = false;
 
   function aggiornaStato() {
     const stato = document.getElementById("stato-rotazione");
-    if (transizione) stato.textContent = "SELEZIONE IN CORSO";
+    if (trascinamento?.mosso) stato.textContent = "ROTAZIONE MANUALE";
+    else if (transizione) stato.textContent = "ALLINEAMENTO DEL MODULO";
     else if (slotPuntato || finestra.open || pocoMovimento) stato.textContent = "PANNELLO IN PAUSA";
-    else stato.textContent = "SELEZIONE AUTOMATICA";
-  }
-
-  function disegnaCilindro() {
-    cilindro.style.setProperty("--rotazione", angolo + "deg");
-    slot.forEach((elemento, indice) => {
-      const posizione = ((angolo + indice * passo) % 360 + 540) % 360 - 180;
-      elemento.style.setProperty("--torsione", -posizione * 0.65 + "deg");
-      elemento.classList.toggle("slot-posteriore", Math.abs(posizione) > 112);
-      elemento.tabIndex = Math.abs(posizione) > 112 ? -1 : 0;
-    });
+    else stato.textContent = "ROTAZIONE AUTOMATICA";
   }
 
   function aggiornaSelezione() {
@@ -624,19 +736,33 @@ function preparaInterfaccia() {
     document.getElementById("nome-slot-attivo").textContent = slot[selezionato].querySelector("h2").textContent;
   }
 
+  function disegnaCilindro() {
+    cilindro.style.setProperty("--rotazione", angolo + "deg");
+    slot.forEach((elemento, indice) => {
+      const posizione = ((angolo + indice * passo) % 360 + 540) % 360 - 180;
+      elemento.style.setProperty("--torsione", -posizione * 0.52 + "deg");
+      elemento.classList.toggle("slot-posteriore", Math.abs(posizione) > 112);
+      elemento.tabIndex = Math.abs(posizione) > 112 ? -1 : 0;
+    });
+    if (!transizione) {
+      const centrale = ((Math.round(-angolo / passo) % slot.length) + slot.length) % slot.length;
+      if (centrale !== selezionato) { selezionato = centrale; aggiornaSelezione(); }
+    }
+  }
+
   function seleziona(indice) {
-    if (finestra.open || transizione) return;
+    if (finestra.open || trascinamento) return;
     indice = ((indice % slot.length) + slot.length) % slot.length;
-    prossimoCambio = performance.now() + attesaAutomatica;
-    if (indice === selezionato) return;
-    selezionato = indice;
-    // Un passo corrisponde sempre a un modulo intero, mai a una posizione libera.
     const distanza = ((-indice * passo - angolo) % 360 + 540) % 360 - 180;
-    if (pocoMovimento) {
+    ripresaAutomatica = performance.now() + 2200;
+    selezionato = indice;
+    if (pocoMovimento || Math.abs(distanza) < 0.04) {
       angolo += distanza;
+      transizione = null;
+      pannello.classList.remove("in-selezione");
       disegnaCilindro();
     } else {
-      transizione = { da: angolo, a: angolo + distanza, inizio: performance.now(), durata: 880 };
+      transizione = { da: angolo, a: angolo + distanza, inizio: performance.now(), durata: 650 };
       pannello.classList.add("in-selezione");
     }
     aggiornaSelezione();
@@ -644,51 +770,83 @@ function preparaInterfaccia() {
   }
 
   function anima(tempo) {
+    const intervallo = ultimoTempo ? Math.min(tempo - ultimoTempo, 50) : 0;
+    ultimoTempo = tempo;
     if (transizione) {
       const progresso = Math.min(1, (tempo - transizione.inizio) / transizione.durata);
-      // Il coseno fa partire e fermare il movimento gradualmente.
       const curva = (1 - Math.cos(progresso * Math.PI)) / 2;
       angolo = transizione.da + (transizione.a - transizione.da) * curva;
       disegnaCilindro();
       if (progresso === 1) {
         transizione = null;
         pannello.classList.remove("in-selezione");
-        prossimoCambio = tempo + attesaAutomatica;
+        ripresaAutomatica = tempo + 1400;
         aggiornaStato();
       }
-    } else if (!slotPuntato && !finestra.open && !pocoMovimento && tempo >= prossimoCambio) {
-      seleziona(selezionato + 1);
+    } else if (!trascinamento && !slotPuntato && !finestra.open && !pocoMovimento && tempo >= ripresaAutomatica) {
+      // Il movimento dipende dal tempo, quindi è uguale su schermi diversi.
+      angolo -= intervallo * 0.006;
+      disegnaCilindro();
     }
     requestAnimationFrame(anima);
   }
 
   slot.forEach((elemento, indice) => {
-    // Solo la vera superficie della scheda ferma la selezione automatica.
     elemento.addEventListener("pointerenter", () => { slotPuntato = elemento; aggiornaStato(); });
     elemento.addEventListener("pointerleave", () => {
       if (slotPuntato === elemento) slotPuntato = null;
-      prossimoCambio = performance.now() + attesaAutomatica;
       aggiornaStato();
     });
-    elemento.addEventListener("pointermove", evento => {
-      if (indice === selezionato || transizione) return;
-      const spostamento = Math.abs(evento.clientX - ultimaSceltaX) + Math.abs(evento.clientY - ultimaSceltaY);
-      if (spostamento < 32) return;
-      ultimaSceltaX = evento.clientX;
-      ultimaSceltaY = evento.clientY;
-      seleziona(indice);
-    });
-    elemento.addEventListener("focus", () => seleziona(indice));
+    elemento.addEventListener("focus", () => { if (!trascinamento) seleziona(indice); });
     elemento.addEventListener("dragstart", evento => evento.preventDefault());
     elemento.addEventListener("click", evento => {
       if (evento.button > 0 || evento.ctrlKey || evento.metaKey || evento.shiftKey) return;
       evento.preventDefault();
+      if (performance.now() < ignoraClickFino) return;
       if (indice !== selezionato) { seleziona(indice); return; }
       apriModulo(elemento);
     });
   });
 
-  // Anche la rotellina, i pulsanti e la tastiera selezionano un modulo alla volta.
+  // Il tasto sinistro gira davvero il cilindro; al rilascio riallineo una scheda.
+  palcoscenico.addEventListener("pointerdown", evento => {
+    if (evento.button !== 0 || finestra.open) return;
+    transizione = null;
+    pannello.classList.remove("in-selezione");
+    trascinamento = { id: evento.pointerId, x: evento.clientX, angolo, indice: selezionato, mosso: false };
+  });
+  window.addEventListener("pointermove", evento => {
+    if (!trascinamento || evento.pointerId !== trascinamento.id) return;
+    const distanza = evento.clientX - trascinamento.x;
+    if (Math.abs(distanza) > 6) {
+      trascinamento.mosso = true;
+      palcoscenico.classList.add("trascinando");
+      if (!palcoscenico.hasPointerCapture(evento.pointerId)) palcoscenico.setPointerCapture(evento.pointerId);
+      angolo = trascinamento.angolo + distanza * 0.24;
+      disegnaCilindro();
+      aggiornaStato();
+      evento.preventDefault();
+    }
+  });
+  function terminaTrascinamento(evento) {
+    if (!trascinamento || (evento?.pointerId !== undefined && evento.pointerId !== trascinamento.id)) return;
+    const gesto = trascinamento;
+    trascinamento = null;
+    palcoscenico.classList.remove("trascinando");
+    if (palcoscenico.hasPointerCapture(gesto.id)) palcoscenico.releasePointerCapture(gesto.id);
+    if (gesto.mosso) {
+      ignoraClickFino = performance.now() + 400;
+      const spostamento = angolo - gesto.angolo;
+      let indice = Math.round(-angolo / passo);
+      if (Math.round(-gesto.angolo / passo) === indice && Math.abs(spostamento) > 10) indice += spostamento < 0 ? 1 : -1;
+      seleziona(indice);
+    }
+    aggiornaStato();
+  }
+  window.addEventListener("pointerup", terminaTrascinamento);
+  window.addEventListener("pointercancel", terminaTrascinamento);
+  window.addEventListener("blur", () => terminaTrascinamento());
+
   scena.addEventListener("wheel", evento => {
     const direzione = evento.deltaY || evento.deltaX;
     if (!direzione) return;
@@ -715,7 +873,9 @@ function preparaInterfaccia() {
   }
 
   function apriModulo(elemento) {
-    if (finestra.open || chiusuraInCorso) return;
+    if (finestra.open || chiusuraInCorso || trascinamento) return;
+    transizione = null;
+    pannello.classList.remove("in-selezione");
     slotAperto = elemento;
     const titolo = elemento.querySelector("h2").textContent;
     document.getElementById("titolo-modulo").textContent = titolo;
@@ -723,8 +883,7 @@ function preparaInterfaccia() {
     finestra.setAttribute("aria-busy", "true");
     const url = new URL(elemento.href);
     url.searchParams.set("modulo", "1");
-    // Chiedo la pagina aggiornata, anche se il browser conserva una copia vecchia.
-    url.searchParams.set("v", "ologrammi-2");
+    url.searchParams.set("v", "anteprime-3d");
     contenuto.src = url.href;
     finestra.showModal();
     finestra.animate(
@@ -736,7 +895,6 @@ function preparaInterfaccia() {
 
   contenuto.addEventListener("load", () => {
     finestra.setAttribute("aria-busy", "false");
-    // Il tasto Esc funziona anche quando il cursore è dentro il contenuto.
     try {
       contenuto.contentDocument.addEventListener("keydown", evento => {
         if (evento.key === "Escape") chiudiModulo();
@@ -756,7 +914,7 @@ function preparaInterfaccia() {
     animazione.cancel();
     contenuto.removeAttribute("src");
     chiusuraInCorso = false;
-    prossimoCambio = performance.now() + attesaAutomatica;
+    ripresaAutomatica = performance.now() + 1200;
     aggiornaStato();
   }
   document.getElementById("chiudi-modulo").addEventListener("click", chiudiModulo);
@@ -764,9 +922,9 @@ function preparaInterfaccia() {
   aggiornaSelezione();
   disegnaCilindro();
   aggiornaStato();
+  caricaAnteprime();
   requestAnimationFrame(anima);
 }
 
-// Il foglio continua a essere letto dalle funzioni delle singole pagine.
 window.addEventListener("DOMContentLoaded", preparaInterfaccia);
 avvia();
