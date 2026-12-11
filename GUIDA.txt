@@ -111,84 +111,69 @@ Il gioco raggiunge la bandiera; monete, vite e riavvio sono stati verificati.
 Repository: https://github.com/Nortyx2060/portfolio-esame-informatica
 Sito: https://nortyx2060.github.io/portfolio-esame-informatica/
 
-PANNELLO JARVIS - ROTAZIONE, ANTEPRIME E PROFONDITÀ
+CONSOLE OLOGRAFICA - ANTEPRIME E ZOOM
 
-La schermata iniziale mostra Home, CV, Stage, Extra e Gioco.
-Il cilindro gira in modo continuo quando il puntatore non è sopra le schede.
-Passando sulla superficie di una scheda, il movimento automatico si ferma.
-Gli spazi vuoti e le decorazioni non mettono in pausa la rotazione.
+La console mostra cinque schede: Home, CV, Stage, Extra e Gioco.
+Ogni scheda contiene già la pagina vera dentro un iframe (una pagina nella pagina).
+L'iframe non viene sostituito né ricaricato quando apri o chiudi il modulo.
+La larghezza interna resta 1440 pixel. ResizeObserver legge la larghezza della
+cornice e calcola la scala: larghezza della cornice divisa per 1440.
+Lo zoom anima posizione, dimensioni e inclinazione dello stesso elemento.
+La pagina mantiene contenuti, scorrimento e, nel gioco, la partita in corso.
 
-TRASCINAMENTO E APERTURA
+La posizione delle schede dipende da seno e coseno dell'angolo del cilindro.
+Quelle dietro sono più piccole, più alte e meno illuminate, ma rimangono visibili.
+Lo spessore, le ombre e le orbite rafforzano l'illusione di profondità.
+Il giro automatico usa 0.007 gradi per millisecondo, come nella versione precedente.
+Si ferma quando il puntatore entra in una scheda e riparte quando esce.
+Trascina con il tasto sinistro: al rilascio il cilindro allinea una scheda.
+Un trascinamento non viene interpretato come un clic per aprire il modulo.
+Frecce, selettori numerati e rotellina scelgono una scheda con uno scatto animato.
+Clicca una scheda per entrare; Console oppure Esc la riportano alla posizione iniziale.
+Per cambiare sezione devi prima chiudere quella aperta.
 
-Tieni premuto il tasto sinistro e trascina verso destra o sinistra.
-Il cilindro segue il movimento. Al rilascio allinea una scheda con un'animazione.
-Il rilascio dopo un trascinamento non viene interpretato come un clic.
-Puoi anche usare le frecce, i numeri o la rotellina per selezionare un modulo.
-Clicca la scheda centrale per aprire il contenuto completo con lo zoom.
-Esci dal modulo oppure Esc riportano al cilindro.
-Per vedere un'altra sezione devi prima uscire dal modulo già aperto.
+IL NUOVO AVVIO
 
-LE ANTEPRIME
+Gli anelli luminosi sono un'animazione grafica in stile JARVIS.
+Il conteggio degli archivi indica quante pagine hanno risposto.
+L'avvio si chiude dopo il caricamento o dopo un massimo di pochi secondi.
+Puoi saltarlo con Entra nella console. Gli errori dei fogli restano visibili nei moduli.
+Non sono presenti un assistente IA, chiavi API o servizi a pagamento.
+Chi preferisce meno movimento nelle impostazioni del sistema vede animazioni ridotte.
 
-Home mostra nome, qualifica e immagini delle passioni.
-CV mostra gli ultimi due percorsi di istruzione e le lingue.
-Stage mostra l'azienda, il ruolo e lo spazio per il prossimo stage.
-Extra mostra le immagini e i titoli delle schede personali.
-Gioco mostra una miniatura del vero livello, con muri, monete e bandiera.
-Anche i conteggi nelle schede vengono calcolati dai dati del foglio.
-Le immagini di esempio hanno un bordo verde nelle miniature.
-Se l'anteprima non si carica compare un messaggio; puoi comunque aprire il modulo.
+CHIARO, SCURO E SISTEMA
 
-COME FUNZIONA IL CODICE
+Il pulsante Tema, in alto a destra, apre le tre opzioni.
+Scuro mantiene i colori nero e blu; Chiaro usa ghiaccio, bianco e blu.
+Sistema segue la preferenza di colore del computer e i suoi cambiamenti.
+La scelta viene salvata in localStorage del browser, senza inviarla a un server.
+Il tema si applica alla console e a tutte le pagine incorporate.
+Le variabili CSS all'inizio di style.css raccolgono i colori.
 
-1. HTML: ogni slot ha una faccia, un bordo inferiore e un contenitore per l'anteprima.
-   Il dialog contiene l'iframe che apre una delle cinque pagine reali.
-   Il parametro ?modulo=1 evita di mostrare un secondo pannello nella finestra.
+DATI DEL CRUSCOTTO E FOTO DEGLI OLOGRAMMI
 
-2. CSS: perspective crea la profondità e rotateY dispone le schede sul cilindro.
-   La faccia, il retro e i bordi sono piani separati grazie a preserve-3d.
-   Il retro è 22 pixel dietro alla faccia: lo spessore si vede sulle schede laterali.
+Nome, qualifica, competenze, scuola e conteggi sono letti dal Google Foglio originale.
+Il riepilogo Stage comprende anche lo stage in programma, indicato separatamente.
+I due riquadri Galleria sono spazi vuoti da personalizzare, non foto personali inventate.
+Per aggiungere le tue foto:
+1. Salva due immagini nella cartella img, ad esempio foto-scuola.jpg e foto-hobby.jpg.
+2. Aggiungi due righe in fondo al tab Home, senza cambiare le intestazioni.
+3. In entrambe scrivi ologramma nella colonna sezione.
+4. Nella colonna titolo scrivi una tua didascalia.
+5. Nella colonna testo scrivi una breve descrizione della foto, usata come testo alternativo.
+6. Nella colonna immagine scrivi solo il nome del file, ad esempio foto-scuola.jpg.
+7. Lascia vuote sottotitolo, livello ed esempio se i dati sono tuoi.
+Le prime due righe con sezione ologramma alimentano i due riquadri nell'ordine del foglio.
+Carica anche le immagini nella cartella img del repository, poi ricarica il sito.
+Le indicazioni sottolineate in verde rimangono finché non inserisci le immagini.
 
-3. Mouse: pointerenter e pointerleave fermano e riavviano il movimento automatico.
-   Le decorazioni non ricevono il puntatore; la faccia delle schede sì.
-   pointerdown registra il tasto sinistro, pointermove cambia l'angolo,
-   pointerup termina il gesto e sceglie la scheda da allineare.
+COME COMUNICANO LE PAGINE
 
-4. Movimento: requestAnimationFrame aggiorna l'angolo usando il tempo trascorso.
-   Per il giro automatico uso 0.007 gradi per millisecondo.
-   Per il trascinamento uso 0.24 gradi per pixel di spostamento del mouse.
-   La curva basata sul coseno rende graduale l'allineamento finale.
-
-5. Dati: caricaAnteprime legge i tab con la stessa funzione leggiFoglio.
-   Home sfrutta i dati già caricati per la pagina, senza una seconda richiesta.
-   mostraAnteprima crea testi e immagini; i testi vengono inseriti con textContent.
-
-6. Gioco: la miniatura usa il tab Livello e gli stessi colori del gioco vero.
-   Il canvas dell'anteprima è un disegno fermo, non una seconda partita.
-   La partita vera viene caricata quando apri lo slot Gioco.
-
-7. Chiusura: chiudiModulo riduce una copia della scheda e svuota l'iframe.
-   In questo modo anche il minigioco smette di girare quando lo chiudi.
-   La funzione è usata sia da Esci dal modulo sia dal tasto Esc.
-
-DOVE MODIFICARE
-
-I dati personali, gli stage e le passioni si modificano nel Google Foglio originale.
-Nel tab Stage c'è una seconda riga per lo stage in programma.
-I campi sottolineati in verde indicano gli esempi da personalizzare.
-Non cambiare l'ID del foglio o le intestazioni.
-Per i colori modifica le variabili all'inizio di style.css.
-Per le dimensioni cerca --larghezza-slot e --altezza-slot nello stesso file.
-La grafica precedente è salvata in backup/prima-anteprime-3d.
-Lavori è stato tolto. I vecchi file sono archiviati in backup/sezione-lavori.
-
-ZOOM DI APERTURA E RITORNO
-
-Il giro automatico ora usa 0.007 gradi per millisecondo, circa il 17% più veloce.
-L'allineamento manuale dura 580 millisecondi.
-preparaZoomScheda copia l'aspetto della scheda e ne misura la posizione.
-La copia si ingrandisce fino alla finestra; poi compare il contenuto completo.
-Alla chiusura la copia fa il percorso inverso e riappare la scheda originale.
-Il cilindro conserva il suo angolo durante tutta l'apertura e la chiusura.
-Gli identificatori vengono tolti dalla copia per non duplicare gli id della pagina.
-La miniatura del gioco viene copiata anche nel canvas della transizione.
+avvia legge il CSV e renderizza la pagina con textContent.
+avvisaConsole comunica alla console i dati già caricati con postMessage.
+La console controlla origine e finestra del messaggio prima di usare i dati.
+Questo evita di scaricare di nuovo CV, Stage, Extra e Gioco solo per i riepiloghi.
+Il minigioco disegna il livello nell'anteprima ma resta in pausa.
+Aprendo il modulo riparte; chiudendolo si ferma e conserva lo stato.
+Il foglio, le intestazioni e le sottolineature verdi funzionano come prima.
+La versione precedente è conservata in backup/prima-console-olografica.
