@@ -10,6 +10,81 @@
   <script src="script.js" defer></script>
 </head>
 <body data-pagina="home">
+  <!-- Il pannello è una porta d'ingresso. Ogni slot apre una delle pagine esistenti. -->
+  <section id="pannello" class="pannello" aria-labelledby="titolo-pannello" hidden>
+    <header class="barra-sistema">
+      <a class="marchio-sistema" href="index.html" aria-label="Pannello del portfolio"><span class="logo-sistema" aria-hidden="true">P</span><span>PORTFOLIO<small>INTERFACCIA PERSONALE</small></span></a>
+      <span class="stato-sistema"><i aria-hidden="true"></i> SISTEMA ATTIVO</span>
+      <span class="codice-sistema">CONTROL / 01</span>
+    </header>
+    <div class="testata-pannello">
+      <p class="occhiello">Esplora. Scopri. Conosci.</p>
+      <h1 id="titolo-pannello">Il mio universo<span>.</span></h1>
+      <p id="nome-pannello" class="nome-pannello">Portfolio personale</p>
+      <p id="errore-pannello" class="errore errore-pannello" role="alert" hidden></p>
+    </div>
+    <div class="palcoscenico">
+      <div class="lettura-laterale sinistra" aria-hidden="true"><span>ARCHIVIO PERSONALE</span><b>05</b><span>MODULI DISPONIBILI</span><div class="barrette"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+      <div class="reattore" aria-hidden="true"><div class="anello-esterno"></div><div class="anello-interno"></div><div class="croce-reattore"></div></div>
+      <div class="orbita-pavimento" aria-hidden="true"></div>
+      <div id="scena-cilindro" class="scena-cilindro" tabindex="0" role="region" aria-label="Selettore delle pagine: trascina, usa la rotellina o i tasti freccia">
+        <div id="cilindro" class="cilindro">
+          <a class="slot" href="index.html" data-modulo="home" style="--posizione: 0deg" aria-label="Apri Home">
+            <div class="slot-testata"><span>MODULO / 01</span><span class="segno-slot" aria-hidden="true">⌁</span></div>
+            <div class="slot-simbolo" aria-hidden="true"><svg viewBox="0 0 80 80"><path d="M14 37 40 15 66 37M23 33v31h34V33M34 64V46h12v18"/><circle cx="40" cy="40" r="37"/></svg></div>
+            <span class="slot-categoria">IL PUNTO DI PARTENZA</span><h2>Home</h2><p>La mia storia, le passioni<br>e quello che so fare.</p>
+            <div class="slot-fondo"><span>ESPLORA MODULO</span><span aria-hidden="true">↗</span></div>
+          </a>
+          <a class="slot" href="cv.html" data-modulo="cv" style="--posizione: 72deg" aria-label="Apri CV">
+            <div class="slot-testata"><span>MODULO / 02</span><span class="segno-slot" aria-hidden="true">⌁</span></div>
+            <div class="slot-simbolo" aria-hidden="true"><svg viewBox="0 0 80 80"><path d="M25 14h23l11 12v40H25ZM47 14v14h12M34 40h16M34 49h16M34 58h10"/><circle cx="40" cy="40" r="37"/></svg></div>
+            <span class="slot-categoria">IL MIO PERCORSO</span><h2>CV</h2><p>Formazione, competenze<br>ed esperienze personali.</p>
+            <div class="slot-fondo"><span>ESPLORA MODULO</span><span aria-hidden="true">↗</span></div>
+          </a>
+          <a class="slot" href="stage.html" data-modulo="stage" style="--posizione: 144deg" aria-label="Apri Stage">
+            <div class="slot-testata"><span>MODULO / 03</span><span class="segno-slot" aria-hidden="true">⌁</span></div>
+            <div class="slot-simbolo" aria-hidden="true"><svg viewBox="0 0 80 80"><path d="M17 29h46v33H17ZM29 29V19h22v10M17 41l23 8 23-8M35 44h10v10H35"/><circle cx="40" cy="40" r="37"/></svg></div>
+            <span class="slot-categoria">DENTRO IL MONDO DEL LAVORO</span><h2>Stage</h2><p>Le attività in azienda<br>e le prossime esperienze.</p>
+            <div class="slot-fondo"><span>ESPLORA MODULO</span><span aria-hidden="true">↗</span></div>
+          </a>
+          <a class="slot" href="extra.html" data-modulo="extra" style="--posizione: 216deg" aria-label="Apri Extra">
+            <div class="slot-testata"><span>MODULO / 04</span><span class="segno-slot" aria-hidden="true">⌁</span></div>
+            <div class="slot-simbolo" aria-hidden="true"><svg viewBox="0 0 80 80"><path d="m40 15 23 13v26L40 67 17 54V28ZM17 28l23 13 23-13M40 41v26M29 22l23 13"/><circle cx="40" cy="40" r="37"/></svg></div>
+            <span class="slot-categoria">OLTRE LA SCUOLA</span><h2>Extra</h2><p>Idee, creatività e progetti<br>che mi rappresentano.</p>
+            <div class="slot-fondo"><span>ESPLORA MODULO</span><span aria-hidden="true">↗</span></div>
+          </a>
+          <a class="slot" href="gioco.html" data-modulo="gioco" style="--posizione: 288deg" aria-label="Apri Gioco">
+            <div class="slot-testata"><span>MODULO / 05</span><span class="segno-slot" aria-hidden="true">⌁</span></div>
+            <div class="slot-simbolo" aria-hidden="true"><svg viewBox="0 0 80 80"><path d="M24 28h32c10 0 18 30 9 32-6 2-11-8-16-8H31c-5 0-10 10-16 8-9-2-1-32 9-32ZM27 35v15M20 42h14M49 38h1M57 46h1"/><circle cx="40" cy="40" r="37"/></svg></div>
+            <span class="slot-categoria">METTITI ALLA PROVA</span><h2>Gioco</h2><p>Un piccolo mondo interattivo.<br>Entra e raggiungi il traguardo.</p>
+            <div class="slot-fondo"><span>ESPLORA MODULO</span><span aria-hidden="true">↗</span></div>
+          </a>
+        </div>
+      </div>
+      <div class="lettura-laterale destra" aria-hidden="true"><span>PROFILO INFORMATICA</span><div class="mirino-laterale">+</div><span>ESPLORAZIONE LIBERA</span></div>
+    </div>
+    <div class="controlli-pannello">
+      <button id="ruota-sinistra" class="freccia-cilindro" type="button" aria-label="Modulo precedente">←</button>
+      <div class="selettori-moduli" aria-label="Scegli un modulo">
+        <button type="button" data-indice="0" aria-label="Porta Home al centro" aria-pressed="true">01</button>
+        <button type="button" data-indice="1" aria-label="Porta CV al centro" aria-pressed="false">02</button>
+        <button type="button" data-indice="2" aria-label="Porta Stage al centro" aria-pressed="false">03</button>
+        <button type="button" data-indice="3" aria-label="Porta Extra al centro" aria-pressed="false">04</button>
+        <button type="button" data-indice="4" aria-label="Porta Gioco al centro" aria-pressed="false">05</button>
+      </div>
+      <button id="ruota-destra" class="freccia-cilindro" type="button" aria-label="Modulo successivo">→</button>
+    </div>
+    <p class="istruzioni-pannello"><span id="stato-rotazione">ROTAZIONE AUTOMATICA</span><span>Trascina per ruotare · clicca uno slot per entrare</span></p>
+    <div class="base-sistema"><span><i aria-hidden="true"></i> DATI DA GOOGLE FOGLI</span><span>HTML / CSS / JAVASCRIPT</span><span>PORTFOLIO DI ESAME</span></div>
+    <dialog id="finestra-modulo" class="finestra-modulo" aria-labelledby="titolo-modulo">
+      <div class="barra-modulo">
+        <div class="identita-modulo"><span class="indicatore-modulo" aria-hidden="true"></span><span id="titolo-modulo">Home</span></div>
+        <nav class="menu-modulo" aria-label="Moduli del portfolio"><a href="index.html" data-modulo="home">Home</a><a href="cv.html" data-modulo="cv">CV</a><a href="stage.html" data-modulo="stage">Stage</a><a href="extra.html" data-modulo="extra">Extra</a><a href="gioco.html" data-modulo="gioco">Gioco</a></nav>
+        <button id="chiudi-modulo" type="button" class="chiudi-modulo">Pannello <span aria-hidden="true">×</span></button>
+      </div>
+      <iframe id="contenuto-modulo" title="Contenuto del modulo selezionato"></iframe>
+    </dialog>
+  </section>
   <a class="salta-contenuto" href="#contenuto">Vai al contenuto</a>
   <!-- Il menu è uguale in tutte le pagine. -->
   <header class="intestazione">

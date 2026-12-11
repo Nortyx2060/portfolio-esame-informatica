@@ -171,6 +171,8 @@ function mostraContatti(home) {
 function mostraHome(dati) {
   const presentazione = dati.find(riga => riga.sezione === "presentazione");
   if (presentazione) {
+    const nomePannello = document.getElementById("nome-pannello");
+    if (nomePannello) nomePannello.textContent = presentazione.titolo || "Portfolio personale";
     // Il primo nome e il resto del nome usano due dimensioni diverse.
     const nome = document.getElementById("nome");
     const parole = (presentazione.titolo || "").split(" ");
@@ -559,7 +561,204 @@ async function avvia() {
     const messaggio = document.getElementById("messaggio-errore");
     messaggio.textContent = "Non riesco a caricare questa pagina. Controlla nell'ordine: foglio pubblicato o condiviso pubblicamente, link del tab corretto, formato CSV e intestazioni uguali al codice. Poi ricarica. Dettaglio: " + errore.message;
     messaggio.hidden = false;
+    const errorePannello = document.getElementById("errore-pannello");
+    if (errorePannello) {
+      errorePannello.textContent = "Non riesco a leggere Google Fogli. Puoi aprire i moduli per vedere il dettaglio dell'errore e riprovare ricaricando la pagina.";
+      errorePannello.hidden = false;
+    }
     console.error(errore);
   }
 }
+// ---------- PANNELLO 3D ----------
+function preparaInterfaccia() {
+  // Dentro la finestra mostro solo il contenuto, senza un secondo pannello.
+  if (new URLSearchParams(location.search).get("modulo") === "1") {
+    document.body.classList.add("vista-modulo");
+    document.querySelectorAll('a[href$=".html"]').forEach(link => {
+      const url = new URL(link.href);
+      if (url.origin === location.origin) {
+        url.searchParams.set("modulo", "1");
+        link.href = url.href;
+      }
+    });
+    return;
+  }
+  const pannello = document.getElementById("pannello");
+  if (!pannello) return;
+  pannello.hidden = false;
+  document.body.classList.add("pannello-attivo");
+
+  const scena = document.getElementById("scena-cilindro");
+  const cilindro = document.getElementById("cilindro");
+  const slot = Array.from(cilindro.querySelectorAll(".slot"));
+  const selettori = Array.from(pannello.querySelectorAll("[data-indice]"));
+  const finestra = document.getElementById("finestra-modulo");
+  const contenuto = document.getElementById("contenuto-modulo");
+  const menu = Array.from(finestra.querySelectorAll("[data-modulo]"));
+  const pocoMovimento = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // Cinque slot occupano 360 gradi: ogni slot dista 72 gradi dal successivo.
+  const passo = 360 / slot.length;
+  let angolo = 0, destinazione = null, sopra = false, trascinando = false;
+  let posizioneMouse = 0, distanzaTrascinata = 0, ultimoTempo = 0, ripresa = 0;
+  let slotAperto = null, chiusuraInCorso = false;
+
+  function indiceCentrale() {
+    return ((Math.round(-angolo / passo) % slot.length) + slot.length) % slot.length;
+  }
+
+  function aggiornaCilindro() {
+    cilindro.style.setProperty("--rotazione", angolo + "deg");
+    const centrale = indiceCentrale();
+    slot.forEach((elemento, indice) => {
+      const posizione = ((angolo + indice * passo) % 360 + 540) % 360 - 180;
+      // I pannelli laterali si inclinano verso chi guarda, per restare leggibili.
+      elemento.style.setProperty("--torsione", -posizione * 0.6 + "deg");
+      elemento.classList.toggle("slot-centrale", indice === centrale);
+      elemento.classList.toggle("slot-posteriore", Math.abs(posizione) > 110);
+      elemento.tabIndex = Math.abs(posizione) > 110 ? -1 : 0;
+    });
+    selettori.forEach((bottone, indice) => bottone.setAttribute("aria-pressed", String(indice === centrale)));
+    const fermo = sopra || trascinando || finestra.open || pocoMovimento || performance.now() < ripresa;
+    document.getElementById("stato-rotazione").textContent = fermo ? "ROTAZIONE IN PAUSA" : "ROTAZIONE AUTOMATICA";
+  }
+
+  function portaAlCentro(indice) {
+    // Scelgo il giro più breve per raggiungere lo slot richiesto.
+    const differenza = ((-indice * passo - angolo) % 360 + 540) % 360 - 180;
+    destinazione = angolo + differenza;
+    ripresa = performance.now() + 3200;
+    if (pocoMovimento) { angolo = destinazione; destinazione = null; aggiornaCilindro(); }
+  }
+
+  function ruota(tempo) {
+    const intervallo = ultimoTempo ? Math.min(tempo - ultimoTempo, 50) : 0;
+    ultimoTempo = tempo;
+    if (destinazione !== null) {
+      angolo += (destinazione - angolo) * Math.min(1, intervallo * 0.008);
+      if (Math.abs(destinazione - angolo) < 0.04) { angolo = destinazione; destinazione = null; }
+    } else if (!sopra && !trascinando && !finestra.open && !pocoMovimento && tempo > ripresa) {
+      angolo -= intervallo * 0.007;
+    }
+    aggiornaCilindro();
+    requestAnimationFrame(ruota);
+  }
+
+  scena.addEventListener("pointerenter", () => { sopra = true; });
+  scena.addEventListener("pointerleave", () => { sopra = false; });
+  scena.addEventListener("pointerdown", evento => {
+    if (evento.button !== 0) return;
+    trascinando = true;
+    destinazione = null;
+    distanzaTrascinata = 0;
+    posizioneMouse = evento.clientX;
+    scena.classList.add("trascinando");
+    // Evito che il browser trascini il collegamento al posto del cilindro.
+    evento.preventDefault();
+  });
+  window.addEventListener("pointermove", evento => {
+    if (!trascinando) return;
+    const spostamento = evento.clientX - posizioneMouse;
+    posizioneMouse = evento.clientX;
+    distanzaTrascinata += Math.abs(spostamento);
+    angolo += spostamento * 0.28;
+  });
+  function finisciTrascinamento() {
+    if (!trascinando) return;
+    trascinando = false;
+    scena.classList.remove("trascinando");
+    ripresa = performance.now() + 1200;
+  }
+  window.addEventListener("pointerup", finisciTrascinamento);
+  window.addEventListener("pointercancel", finisciTrascinamento);
+  window.addEventListener("blur", finisciTrascinamento);
+  scena.addEventListener("dragstart", evento => evento.preventDefault());
+  scena.addEventListener("wheel", evento => {
+    evento.preventDefault();
+    destinazione = null;
+    angolo -= Math.max(-100, Math.min(100, evento.deltaY + evento.deltaX)) * 0.18;
+    ripresa = performance.now() + 1500;
+  }, { passive: false });
+  scena.addEventListener("keydown", evento => {
+    if (!["ArrowLeft", "ArrowRight"].includes(evento.key)) return;
+    evento.preventDefault();
+    portaAlCentro(indiceCentrale() + (evento.key === "ArrowRight" ? 1 : -1));
+  });
+  document.getElementById("ruota-sinistra").addEventListener("click", () => portaAlCentro(indiceCentrale() - 1));
+  document.getElementById("ruota-destra").addEventListener("click", () => portaAlCentro(indiceCentrale() + 1));
+  selettori.forEach(bottone => bottone.addEventListener("click", () => portaAlCentro(Number(bottone.dataset.indice))));
+  slot.forEach((elemento, indice) => elemento.addEventListener("focus", () => portaAlCentro(indice)));
+
+  function aggiornaMenu(pagina) {
+    const elemento = slot.find(link => link.dataset.modulo === pagina);
+    if (!elemento) return;
+    slotAperto = elemento;
+    if (finestra.open) portaAlCentro(slot.indexOf(elemento));
+    document.getElementById("titolo-modulo").textContent = elemento.querySelector("h2").textContent;
+    menu.forEach(link => {
+      if (link.dataset.modulo === pagina) link.setAttribute("aria-current", "page");
+      else link.removeAttribute("aria-current");
+    });
+  }
+
+  // Calcolo quanto ingrandire la finestra partendo dalla posizione della scheda.
+  function trasformazioneSlot(elemento) {
+    const partenza = elemento.getBoundingClientRect();
+    const arrivo = finestra.getBoundingClientRect();
+    const x = partenza.left + partenza.width / 2 - arrivo.left - arrivo.width / 2;
+    const y = partenza.top + partenza.height / 2 - arrivo.top - arrivo.height / 2;
+    return "translate(" + x + "px, " + y + "px) scale(" + partenza.width / arrivo.width + ", " + partenza.height / arrivo.height + ")";
+  }
+
+  function apriModulo(evento) {
+    if (evento.button > 0 || evento.ctrlKey || evento.metaKey || evento.shiftKey) return;
+    evento.preventDefault();
+    if (distanzaTrascinata > 6 && evento.currentTarget.classList.contains("slot")) { distanzaTrascinata = 0; return; }
+    const elemento = slot.find(link => link.dataset.modulo === evento.currentTarget.dataset.modulo);
+    if (!elemento || chiusuraInCorso) return;
+    const nuovaFinestra = !finestra.open;
+    aggiornaMenu(elemento.dataset.modulo);
+    finestra.setAttribute("aria-busy", "true");
+    const url = new URL(elemento.href);
+    url.searchParams.set("modulo", "1");
+    contenuto.src = url.href;
+    if (nuovaFinestra) {
+      finestra.showModal();
+      finestra.animate([{ transform: trasformazioneSlot(elemento), opacity: 0.25 }, { transform: "none", opacity: 1 }], { duration: pocoMovimento ? 0 : 600, easing: "cubic-bezier(.16,1,.3,1)" });
+    }
+  }
+  slot.forEach(elemento => elemento.addEventListener("click", apriModulo));
+  menu.forEach(elemento => elemento.addEventListener("click", apriModulo));
+  contenuto.addEventListener("load", () => {
+    finestra.setAttribute("aria-busy", "false");
+    // Se un link nella pagina cambia modulo, aggiorno anche il menu esterno.
+    try {
+      const paginaInterna = contenuto.contentDocument;
+      aggiornaMenu(paginaInterna.body.dataset.pagina);
+      // Esc funziona anche quando la tastiera è dentro la pagina o il gioco.
+      paginaInterna.addEventListener("keydown", evento => {
+        if (evento.key === "Escape") chiudiModulo();
+      });
+    } catch { /* Il sito legge solo le proprie pagine. */ }
+  });
+
+  async function chiudiModulo() {
+    if (!finestra.open || chiusuraInCorso) return;
+    chiusuraInCorso = true;
+    const animazione = finestra.animate([{ transform: "none", opacity: 1 }, { transform: trasformazioneSlot(slotAperto), opacity: 0 }], { duration: pocoMovimento ? 0 : 320, easing: "ease-in", fill: "forwards" });
+    await animazione.finished;
+    finestra.close();
+    animazione.cancel();
+    // Svuotando la finestra fermo anche un'eventuale partita ancora in corso.
+    contenuto.removeAttribute("src");
+    chiusuraInCorso = false;
+    ripresa = performance.now() + 1200;
+  }
+  document.getElementById("chiudi-modulo").addEventListener("click", chiudiModulo);
+  finestra.addEventListener("cancel", evento => { evento.preventDefault(); chiudiModulo(); });
+  aggiornaCilindro();
+  requestAnimationFrame(ruota);
+}
+
+// Il CSV viene caricato come prima; il pannello si prepara quando l'HTML è pronto.
+window.addEventListener("DOMContentLoaded", preparaInterfaccia);
 avvia();

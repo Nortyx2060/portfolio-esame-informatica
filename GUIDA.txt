@@ -1,7 +1,7 @@
 PORTFOLIO PER L'ESAME - GUIDA RAPIDA
 
 1. DOVE SONO I FILE
-index.html = Home; cv.html = curriculum; stage.html = stage;
+index.html = pannello 3D e Home; cv.html = curriculum; stage.html = stage;
 extra.html = progetti personali;
 gioco.html = minigioco. Tutte le pagine usano style.css e script.js.
 Le immagini sono nella cartella img. Non servono framework o librerie.
@@ -111,11 +111,51 @@ Il gioco raggiunge la bandiera; monete, vite e riavvio sono stati verificati.
 Repository: https://github.com/Nortyx2060/portfolio-esame-informatica
 Sito: https://nortyx2060.github.io/portfolio-esame-informatica/
 
-AGGIORNAMENTO GRAFICO
-Il nome nella Home è diviso in due span: uno per il primo nome, uno per il resto.
-I testi vengono sempre dal foglio e sono inseriti con textContent.
-La nuova grafica usa CSS Grid, sfumature e un piccolo movimento CSS della cornice.
-Lavori è stato tolto dal sito. I vecchi file sono archiviati in backup/sezione-lavori.
-Il tab Lavori del foglio è nascosto, così non si perdono i dati.
-Le righe del foglio hanno ora un'altezza normale. I testi lunghi mostrano un'anteprima:
-fai doppio clic sulla cella o usa la barra della formula per leggerli e modificarli.
+PANNELLO JARVIS - COME USARLO E SPIEGARLO
+
+All'ingresso il sito mostra cinque slot: Home, CV, Stage, Extra e Gioco.
+Gli slot ruotano lentamente intorno a un cilindro. Passando il mouse sulla
+scena, la rotazione si ferma; uscendo dalla scena, riparte.
+Trascina verso destra o sinistra oppure usa la rotellina per girare il cilindro.
+Puoi anche usare le frecce sotto le schede, i numeri o i tasti freccia.
+Clicca una scheda per ingrandirla e aprire il contenuto completo.
+Il menu della finestra permette di passare direttamente agli altri moduli.
+Pannello oppure Esc chiudono la finestra e riportano al cilindro.
+
+COME FUNZIONA IL CODICE
+
+1. HTML: gli slot sono collegamenti veri alle cinque pagine.
+   Il dialog è la finestra che si apre; l'iframe mostra la pagina scelta.
+   Home e tutti gli altri moduli continuano a leggere Google Fogli con fetch.
+
+2. CSS: perspective crea la profondità e translateZ allontana le schede
+   dal centro. rotateY le dispone intorno al cilindro: 360 / 5 = 72 gradi.
+   Anelli, griglia e luci blu sono disegnati con bordi e sfumature CSS.
+
+3. JavaScript: preparaInterfaccia ascolta il mouse e i pulsanti.
+   requestAnimationFrame aggiorna l'angolo. Sopra la scena il tempo non
+   fa più avanzare la rotazione; il trascinamento cambia l'angolo a mano.
+
+4. Apertura: apriModulo assegna all'iframe il collegamento della pagina,
+   con ?modulo=1. Questo parametro evita di mostrare un secondo pannello.
+   L'animazione ingrandisce la finestra dalla posizione della scheda.
+
+5. Chiusura: chiudiModulo riduce la finestra e svuota l'iframe.
+   In questo modo anche il minigioco smette di girare quando lo chiudi.
+   La stessa funzione viene usata dal pulsante Pannello e dal tasto Esc.
+
+DOVE MODIFICARE
+
+I dati personali, gli stage e le passioni restano nel Google Foglio originale.
+Nel tab Stage c'è una seconda riga per lo stage in programma: completala
+con azienda, periodo, attività e relazione quando avrai le informazioni.
+I campi sottolineati in verde restano esempi da personalizzare.
+Non cambiare l'ID del foglio o le intestazioni.
+Per i colori modifica le variabili all'inizio di style.css.
+La velocità automatica è il numero 0.007 nella funzione ruota di script.js:
+un valore minore fa girare gli slot più lentamente.
+
+Lavori è stato tolto. I vecchi file sono archiviati in backup/sezione-lavori.
+La copia della grafica precedente è in backup/prima-jarvis.
+Le righe del Google Foglio mantengono le dimensioni compatte già impostate.
+Per leggere testi lunghi fai doppio clic sulla cella o usa la barra della formula.
