@@ -155,7 +155,7 @@ COME FUNZIONA IL CODICE
    pointerup termina il gesto e sceglie la scheda da allineare.
 
 4. Movimento: requestAnimationFrame aggiorna l'angolo usando il tempo trascorso.
-   Per il giro automatico uso 0.006 gradi per millisecondo.
+   Per il giro automatico uso 0.007 gradi per millisecondo.
    Per il trascinamento uso 0.24 gradi per pixel di spostamento del mouse.
    La curva basata sul coseno rende graduale l'allineamento finale.
 
@@ -167,7 +167,7 @@ COME FUNZIONA IL CODICE
    Il canvas dell'anteprima è un disegno fermo, non una seconda partita.
    La partita vera viene caricata quando apri lo slot Gioco.
 
-7. Chiusura: chiudiModulo riduce la finestra e svuota l'iframe.
+7. Chiusura: chiudiModulo riduce una copia della scheda e svuota l'iframe.
    In questo modo anche il minigioco smette di girare quando lo chiudi.
    La funzione è usata sia da Esci dal modulo sia dal tasto Esc.
 
@@ -181,3 +181,14 @@ Per i colori modifica le variabili all'inizio di style.css.
 Per le dimensioni cerca --larghezza-slot e --altezza-slot nello stesso file.
 La grafica precedente è salvata in backup/prima-anteprime-3d.
 Lavori è stato tolto. I vecchi file sono archiviati in backup/sezione-lavori.
+
+ZOOM DI APERTURA E RITORNO
+
+Il giro automatico ora usa 0.007 gradi per millisecondo, circa il 17% più veloce.
+L'allineamento manuale dura 580 millisecondi.
+preparaZoomScheda copia l'aspetto della scheda e ne misura la posizione.
+La copia si ingrandisce fino alla finestra; poi compare il contenuto completo.
+Alla chiusura la copia fa il percorso inverso e riappare la scheda originale.
+Il cilindro conserva il suo angolo durante tutta l'apertura e la chiusura.
+Gli identificatori vengono tolti dalla copia per non duplicare gli id della pagina.
+La miniatura del gioco viene copiata anche nel canvas della transizione.

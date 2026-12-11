@@ -86,7 +86,7 @@ body.pannello-attivo { overflow-x: hidden; }
 .anello-interno::after { content: ""; position: absolute; inset: 50px; border-radius: 50%; border: 1px dashed #4cb5dc40; }
 .croce-reattore { position: absolute; inset: 0; background: linear-gradient(90deg, transparent calc(50% - .5px), #3aa1c250 50%, transparent calc(50% + .5px)), linear-gradient(transparent calc(50% - .5px), #3aa1c250 50%, transparent calc(50% + .5px)); }
 .orbita-pavimento { position: absolute; width: min(90vw, 1370px); height: 380px; left: 50%; top: 77%; border: 1px solid #6be4ff90; border-radius: 50%; transform: translate(-50%, -50%) perspective(650px) rotateX(68deg); background: repeating-radial-gradient(ellipse, transparent 0 62px, #3dbce744 63px 64px, transparent 65px 96px); box-shadow: 0 0 60px #009ee62b; pointer-events: none; }
-.in-selezione .anello-interno { animation: impulso-selezione .88s ease-in-out; }
+.in-selezione .anello-interno { animation: impulso-selezione .58s ease-in-out; }
 
 /* La scena non intercetta il mouse: solo le superfici degli slot sono cliccabili. */
 .scena-cilindro {
@@ -193,6 +193,13 @@ body.pannello-attivo { overflow-x: hidden; }
 .finestra-modulo { position: fixed; inset: 25px; width: calc(100% - 50px); height: calc(100% - 50px); max-width: 1660px; max-height: none; padding: 0; margin: auto; overflow: hidden; border: 1px solid #7cdcf4; color: var(--testo); background: #050e16; box-shadow: 0 0 0 6px #23657e44, 0 0 100px #009ddd33; transform-origin: center; }
 .finestra-modulo[open] { display: flex; flex-direction: column; }
 .finestra-modulo::backdrop { background: #01060dcc; backdrop-filter: blur(7px); }
+/* Durante lo zoom si vede la copia della scheda, poi il contenuto completo. */
+.finestra-modulo.in-trasformazione { opacity: 0; pointer-events: none; }
+.finestra-modulo.in-trasformazione::backdrop { background: transparent; backdrop-filter: none; }
+.slot-nascosto { visibility: hidden; }
+.scheda-transizione { position: fixed; inset: auto; z-index: 1000; transform: none; transform-origin: top left; transform-style: flat; will-change: transform; }
+.scheda-transizione, .scheda-transizione * { pointer-events: none !important; }
+.scheda-transizione::before, .scheda-transizione::after, .scheda-transizione .slot-superficie::after { display: none; }
 .barra-modulo { display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; height: 72px; padding: 0 28px; gap: 24px; border-bottom: 1px solid #428ba5; background: linear-gradient(90deg, #16435b, #0b2132); }
 .identita-modulo { display: flex; align-items: center; gap: 14px; min-width: 120px; text-transform: uppercase; font-size: 17px; letter-spacing: .13em; }
 .indicatore-modulo { width: 8px; height: 8px; background: #bcf7ff; box-shadow: 0 0 16px #57d8ff; }

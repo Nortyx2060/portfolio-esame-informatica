@@ -714,7 +714,7 @@ function preparaInterfaccia() {
   let selezionato = 0, angolo = 0, transizione = null, slotPuntato = null;
   let ultimoTempo = 0, ripresaAutomatica = performance.now() + 1200, ultimaRotella = 0;
   let trascinamento = null, ignoraClickFino = 0;
-  let slotAperto = null, chiusuraInCorso = false;
+  let slotAperto = null, aperturaInCorso = false, chiusuraInCorso = false;
 
   function aggiornaStato() {
     const stato = document.getElementById("stato-rotazione");
@@ -762,7 +762,7 @@ function preparaInterfaccia() {
       pannello.classList.remove("in-selezione");
       disegnaCilindro();
     } else {
-      transizione = { da: angolo, a: angolo + distanza, inizio: performance.now(), durata: 650 };
+      transizione = { da: angolo, a: angolo + distanza, inizio: performance.now(), durata: 580 };
       pannello.classList.add("in-selezione");
     }
     aggiornaSelezione();
@@ -785,7 +785,7 @@ function preparaInterfaccia() {
       }
     } else if (!trascinamento && !slotPuntato && !finestra.open && !pocoMovimento && tempo >= ripresaAutomatica) {
       // Il movimento dipende dal tempo, quindi è uguale su schermi diversi.
-      angolo -= intervallo * 0.006;
+      angolo -= intervallo * 0.007;
       disegnaCilindro();
     }
     requestAnimationFrame(anima);
@@ -797,7 +797,9 @@ function preparaInterfaccia() {
       if (slotPuntato === elemento) slotPuntato = null;
       aggiornaStato();
     });
-    elemento.addEventListener("focus", () => { if (!trascinamento) seleziona(indice); });
+    elemento.addEventListener("focus", () => {
+      if (!trascinamento && !aperturaInCorso && !chiusuraInCorso) seleziona(indice);
+    });
     elemento.addEventListener("dragstart", evento => evento.preventDefault());
     elemento.addEventListener("click", evento => {
       if (evento.button > 0 || evento.ctrlKey || evento.metaKey || evento.shiftKey) return;
@@ -864,16 +866,37 @@ function preparaInterfaccia() {
   document.getElementById("ruota-destra").addEventListener("click", () => seleziona(selezionato + 1));
   selettori.forEach(bottone => bottone.addEventListener("click", () => seleziona(Number(bottone.dataset.indice))));
 
-  function trasformazioneSlot(elemento) {
-    const partenza = elemento.getBoundingClientRect();
+  // La copia mostra la vera scheda durante lo zoom, comprese le sue anteprime.
+  function preparaZoomScheda(elemento) {
+    const superficie = elemento.querySelector(".slot-superficie");
+    const partenza = superficie.getBoundingClientRect();
     const arrivo = finestra.getBoundingClientRect();
-    const x = partenza.left + partenza.width / 2 - arrivo.left - arrivo.width / 2;
-    const y = partenza.top + partenza.height / 2 - arrivo.top - arrivo.height / 2;
-    return "translate(" + x + "px, " + y + "px) scale(" + partenza.width / arrivo.width + ", " + partenza.height / arrivo.height + ")";
+    const copia = document.createElement("div");
+    copia.className = "slot scheda-transizione slot-centrale";
+    copia.setAttribute("aria-hidden", "true");
+    copia.setAttribute("inert", "");
+    copia.style.left = partenza.left + "px";
+    copia.style.top = partenza.top + "px";
+    copia.style.width = partenza.width + "px";
+    copia.style.height = partenza.height + "px";
+    const faccia = superficie.cloneNode(true);
+    // Evito di duplicare gli identificatori usati dal caricamento dei dati.
+    faccia.querySelectorAll("[id]").forEach(nodo => nodo.removeAttribute("id"));
+    copia.appendChild(faccia);
+    const originali = superficie.querySelectorAll("canvas");
+    faccia.querySelectorAll("canvas").forEach((canvas, indice) => {
+      canvas.getContext("2d")?.drawImage(originali[indice], 0, 0);
+    });
+    document.body.appendChild(copia);
+    const x = arrivo.left - partenza.left;
+    const y = arrivo.top - partenza.top;
+    const trasformazione = "translate(" + x + "px, " + y + "px) scale(" + arrivo.width / partenza.width + ", " + arrivo.height / partenza.height + ")";
+    return { copia, trasformazione };
   }
 
-  function apriModulo(elemento) {
-    if (finestra.open || chiusuraInCorso || trascinamento) return;
+  async function apriModulo(elemento) {
+    if (finestra.open || aperturaInCorso || chiusuraInCorso || trascinamento) return;
+    aperturaInCorso = true;
     transizione = null;
     pannello.classList.remove("in-selezione");
     slotAperto = elemento;
@@ -883,14 +906,23 @@ function preparaInterfaccia() {
     finestra.setAttribute("aria-busy", "true");
     const url = new URL(elemento.href);
     url.searchParams.set("modulo", "1");
-    url.searchParams.set("v", "anteprime-3d");
+    url.searchParams.set("v", "zoom-schede-4");
     contenuto.src = url.href;
+    // Il cilindro rimane fermo finché il modulo è aperto.
+    finestra.classList.add("in-trasformazione");
     finestra.showModal();
-    finestra.animate(
-      [{ transform: trasformazioneSlot(elemento), opacity: 0.2 }, { transform: "none", opacity: 1 }],
-      { duration: pocoMovimento ? 0 : 680, easing: "cubic-bezier(.16,1,.3,1)" }
+    const zoom = preparaZoomScheda(elemento);
+    elemento.classList.add("slot-nascosto");
+    const crescita = zoom.copia.animate(
+      [{ transform: "none" }, { transform: zoom.trasformazione }],
+      { duration: pocoMovimento ? 0 : 520, easing: "cubic-bezier(.22,1,.36,1)", fill: "forwards" }
     );
     aggiornaStato();
+    await crescita.finished;
+    finestra.classList.remove("in-trasformazione");
+    await finestra.animate([{ opacity: 0 }, { opacity: 1 }], { duration: pocoMovimento ? 0 : 100 }).finished;
+    zoom.copia.remove();
+    aperturaInCorso = false;
   }
 
   contenuto.addEventListener("load", () => {
@@ -903,15 +935,23 @@ function preparaInterfaccia() {
   });
 
   async function chiudiModulo() {
-    if (!finestra.open || chiusuraInCorso) return;
+    if (!finestra.open || aperturaInCorso || chiusuraInCorso) return;
     chiusuraInCorso = true;
-    const animazione = finestra.animate(
-      [{ transform: "none", opacity: 1 }, { transform: trasformazioneSlot(slotAperto), opacity: 0 }],
-      { duration: pocoMovimento ? 0 : 380, easing: "cubic-bezier(.7,0,.84,0)", fill: "forwards" }
+    const zoom = preparaZoomScheda(slotAperto);
+    zoom.copia.style.transform = zoom.trasformazione;
+    const dissolvenza = finestra.animate([{ opacity: 1 }, { opacity: 0 }], { duration: pocoMovimento ? 0 : 100, fill: "forwards" });
+    await dissolvenza.finished;
+    finestra.classList.add("in-trasformazione");
+    dissolvenza.cancel();
+    const ritorno = zoom.copia.animate(
+      [{ transform: zoom.trasformazione }, { transform: "none" }],
+      { duration: pocoMovimento ? 0 : 430, easing: "cubic-bezier(.65,0,.35,1)", fill: "forwards" }
     );
-    await animazione.finished;
+    await ritorno.finished;
+    slotAperto.classList.remove("slot-nascosto");
     finestra.close();
-    animazione.cancel();
+    finestra.classList.remove("in-trasformazione");
+    zoom.copia.remove();
     contenuto.removeAttribute("src");
     chiusuraInCorso = false;
     ripresaAutomatica = performance.now() + 1200;
