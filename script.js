@@ -571,16 +571,9 @@ async function avvia() {
 }
 // ---------- PANNELLO 3D ----------
 function preparaInterfaccia() {
-  // Dentro la finestra mostro solo il contenuto, senza un secondo pannello.
+  // La pagina aperta nella finestra mostra solo il proprio contenuto.
   if (new URLSearchParams(location.search).get("modulo") === "1") {
     document.body.classList.add("vista-modulo");
-    document.querySelectorAll('a[href$=".html"]').forEach(link => {
-      const url = new URL(link.href);
-      if (url.origin === location.origin) {
-        url.searchParams.set("modulo", "1");
-        link.href = url.href;
-      }
-    });
     return;
   }
   const pannello = document.getElementById("pannello");
@@ -594,113 +587,125 @@ function preparaInterfaccia() {
   const selettori = Array.from(pannello.querySelectorAll("[data-indice]"));
   const finestra = document.getElementById("finestra-modulo");
   const contenuto = document.getElementById("contenuto-modulo");
-  const menu = Array.from(finestra.querySelectorAll("[data-modulo]"));
   const pocoMovimento = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  // Cinque slot occupano 360 gradi: ogni slot dista 72 gradi dal successivo.
   const passo = 360 / slot.length;
-  let angolo = 0, destinazione = null, sopra = false, trascinando = false;
-  let posizioneMouse = 0, distanzaTrascinata = 0, ultimoTempo = 0, ripresa = 0;
+  const attesaAutomatica = 4800;
+  let selezionato = 0, angolo = 0, transizione = null, slotPuntato = null;
+  let prossimoCambio = performance.now() + attesaAutomatica;
+  let ultimaRotella = 0, ultimaSceltaX = -10000, ultimaSceltaY = -10000;
   let slotAperto = null, chiusuraInCorso = false;
 
-  function indiceCentrale() {
-    return ((Math.round(-angolo / passo) % slot.length) + slot.length) % slot.length;
+  function aggiornaStato() {
+    const stato = document.getElementById("stato-rotazione");
+    if (transizione) stato.textContent = "SELEZIONE IN CORSO";
+    else if (slotPuntato || finestra.open || pocoMovimento) stato.textContent = "PANNELLO IN PAUSA";
+    else stato.textContent = "SELEZIONE AUTOMATICA";
   }
 
-  function aggiornaCilindro() {
+  function disegnaCilindro() {
     cilindro.style.setProperty("--rotazione", angolo + "deg");
-    const centrale = indiceCentrale();
     slot.forEach((elemento, indice) => {
       const posizione = ((angolo + indice * passo) % 360 + 540) % 360 - 180;
-      // I pannelli laterali si inclinano verso chi guarda, per restare leggibili.
-      elemento.style.setProperty("--torsione", -posizione * 0.6 + "deg");
-      elemento.classList.toggle("slot-centrale", indice === centrale);
-      elemento.classList.toggle("slot-posteriore", Math.abs(posizione) > 110);
-      elemento.tabIndex = Math.abs(posizione) > 110 ? -1 : 0;
+      elemento.style.setProperty("--torsione", -posizione * 0.65 + "deg");
+      elemento.classList.toggle("slot-posteriore", Math.abs(posizione) > 112);
+      elemento.tabIndex = Math.abs(posizione) > 112 ? -1 : 0;
     });
-    selettori.forEach((bottone, indice) => bottone.setAttribute("aria-pressed", String(indice === centrale)));
-    const fermo = sopra || trascinando || finestra.open || pocoMovimento || performance.now() < ripresa;
-    document.getElementById("stato-rotazione").textContent = fermo ? "ROTAZIONE IN PAUSA" : "ROTAZIONE AUTOMATICA";
   }
 
-  function portaAlCentro(indice) {
-    // Scelgo il giro più breve per raggiungere lo slot richiesto.
-    const differenza = ((-indice * passo - angolo) % 360 + 540) % 360 - 180;
-    destinazione = angolo + differenza;
-    ripresa = performance.now() + 3200;
-    if (pocoMovimento) { angolo = destinazione; destinazione = null; aggiornaCilindro(); }
+  function aggiornaSelezione() {
+    slot.forEach((elemento, indice) => {
+      const attivo = indice === selezionato;
+      elemento.classList.toggle("slot-centrale", attivo);
+      elemento.querySelector(".slot-fondo span").textContent = attivo ? "APRI MODULO" : "SELEZIONA";
+      elemento.setAttribute("aria-label", (attivo ? "Apri " : "Seleziona ") + elemento.querySelector("h2").textContent);
+    });
+    selettori.forEach((bottone, indice) => bottone.setAttribute("aria-pressed", String(indice === selezionato)));
+    document.getElementById("indice-attivo").textContent = String(selezionato + 1).padStart(2, "0");
+    document.getElementById("nome-slot-attivo").textContent = slot[selezionato].querySelector("h2").textContent;
   }
 
-  function ruota(tempo) {
-    const intervallo = ultimoTempo ? Math.min(tempo - ultimoTempo, 50) : 0;
-    ultimoTempo = tempo;
-    if (destinazione !== null) {
-      angolo += (destinazione - angolo) * Math.min(1, intervallo * 0.008);
-      if (Math.abs(destinazione - angolo) < 0.04) { angolo = destinazione; destinazione = null; }
-    } else if (!sopra && !trascinando && !finestra.open && !pocoMovimento && tempo > ripresa) {
-      angolo -= intervallo * 0.007;
+  function seleziona(indice) {
+    if (finestra.open || transizione) return;
+    indice = ((indice % slot.length) + slot.length) % slot.length;
+    prossimoCambio = performance.now() + attesaAutomatica;
+    if (indice === selezionato) return;
+    selezionato = indice;
+    // Un passo corrisponde sempre a un modulo intero, mai a una posizione libera.
+    const distanza = ((-indice * passo - angolo) % 360 + 540) % 360 - 180;
+    if (pocoMovimento) {
+      angolo += distanza;
+      disegnaCilindro();
+    } else {
+      transizione = { da: angolo, a: angolo + distanza, inizio: performance.now(), durata: 880 };
+      pannello.classList.add("in-selezione");
     }
-    aggiornaCilindro();
-    requestAnimationFrame(ruota);
+    aggiornaSelezione();
+    aggiornaStato();
   }
 
-  scena.addEventListener("pointerenter", () => { sopra = true; });
-  scena.addEventListener("pointerleave", () => { sopra = false; });
-  scena.addEventListener("pointerdown", evento => {
-    if (evento.button !== 0) return;
-    trascinando = true;
-    destinazione = null;
-    distanzaTrascinata = 0;
-    posizioneMouse = evento.clientX;
-    scena.classList.add("trascinando");
-    // Evito che il browser trascini il collegamento al posto del cilindro.
-    evento.preventDefault();
-  });
-  window.addEventListener("pointermove", evento => {
-    if (!trascinando) return;
-    const spostamento = evento.clientX - posizioneMouse;
-    posizioneMouse = evento.clientX;
-    distanzaTrascinata += Math.abs(spostamento);
-    angolo += spostamento * 0.28;
-  });
-  function finisciTrascinamento() {
-    if (!trascinando) return;
-    trascinando = false;
-    scena.classList.remove("trascinando");
-    ripresa = performance.now() + 1200;
+  function anima(tempo) {
+    if (transizione) {
+      const progresso = Math.min(1, (tempo - transizione.inizio) / transizione.durata);
+      // Il coseno fa partire e fermare il movimento gradualmente.
+      const curva = (1 - Math.cos(progresso * Math.PI)) / 2;
+      angolo = transizione.da + (transizione.a - transizione.da) * curva;
+      disegnaCilindro();
+      if (progresso === 1) {
+        transizione = null;
+        pannello.classList.remove("in-selezione");
+        prossimoCambio = tempo + attesaAutomatica;
+        aggiornaStato();
+      }
+    } else if (!slotPuntato && !finestra.open && !pocoMovimento && tempo >= prossimoCambio) {
+      seleziona(selezionato + 1);
+    }
+    requestAnimationFrame(anima);
   }
-  window.addEventListener("pointerup", finisciTrascinamento);
-  window.addEventListener("pointercancel", finisciTrascinamento);
-  window.addEventListener("blur", finisciTrascinamento);
-  scena.addEventListener("dragstart", evento => evento.preventDefault());
+
+  slot.forEach((elemento, indice) => {
+    // Solo la vera superficie della scheda ferma la selezione automatica.
+    elemento.addEventListener("pointerenter", () => { slotPuntato = elemento; aggiornaStato(); });
+    elemento.addEventListener("pointerleave", () => {
+      if (slotPuntato === elemento) slotPuntato = null;
+      prossimoCambio = performance.now() + attesaAutomatica;
+      aggiornaStato();
+    });
+    elemento.addEventListener("pointermove", evento => {
+      if (indice === selezionato || transizione) return;
+      const spostamento = Math.abs(evento.clientX - ultimaSceltaX) + Math.abs(evento.clientY - ultimaSceltaY);
+      if (spostamento < 32) return;
+      ultimaSceltaX = evento.clientX;
+      ultimaSceltaY = evento.clientY;
+      seleziona(indice);
+    });
+    elemento.addEventListener("focus", () => seleziona(indice));
+    elemento.addEventListener("dragstart", evento => evento.preventDefault());
+    elemento.addEventListener("click", evento => {
+      if (evento.button > 0 || evento.ctrlKey || evento.metaKey || evento.shiftKey) return;
+      evento.preventDefault();
+      if (indice !== selezionato) { seleziona(indice); return; }
+      apriModulo(elemento);
+    });
+  });
+
+  // Anche la rotellina, i pulsanti e la tastiera selezionano un modulo alla volta.
   scena.addEventListener("wheel", evento => {
+    const direzione = evento.deltaY || evento.deltaX;
+    if (!direzione) return;
     evento.preventDefault();
-    destinazione = null;
-    angolo -= Math.max(-100, Math.min(100, evento.deltaY + evento.deltaX)) * 0.18;
-    ripresa = performance.now() + 1500;
+    if (transizione || performance.now() - ultimaRotella < 700) return;
+    ultimaRotella = performance.now();
+    seleziona(selezionato + Math.sign(direzione));
   }, { passive: false });
   scena.addEventListener("keydown", evento => {
     if (!["ArrowLeft", "ArrowRight"].includes(evento.key)) return;
     evento.preventDefault();
-    portaAlCentro(indiceCentrale() + (evento.key === "ArrowRight" ? 1 : -1));
+    seleziona(selezionato + (evento.key === "ArrowRight" ? 1 : -1));
   });
-  document.getElementById("ruota-sinistra").addEventListener("click", () => portaAlCentro(indiceCentrale() - 1));
-  document.getElementById("ruota-destra").addEventListener("click", () => portaAlCentro(indiceCentrale() + 1));
-  selettori.forEach(bottone => bottone.addEventListener("click", () => portaAlCentro(Number(bottone.dataset.indice))));
-  slot.forEach((elemento, indice) => elemento.addEventListener("focus", () => portaAlCentro(indice)));
+  document.getElementById("ruota-sinistra").addEventListener("click", () => seleziona(selezionato - 1));
+  document.getElementById("ruota-destra").addEventListener("click", () => seleziona(selezionato + 1));
+  selettori.forEach(bottone => bottone.addEventListener("click", () => seleziona(Number(bottone.dataset.indice))));
 
-  function aggiornaMenu(pagina) {
-    const elemento = slot.find(link => link.dataset.modulo === pagina);
-    if (!elemento) return;
-    slotAperto = elemento;
-    if (finestra.open) portaAlCentro(slot.indexOf(elemento));
-    document.getElementById("titolo-modulo").textContent = elemento.querySelector("h2").textContent;
-    menu.forEach(link => {
-      if (link.dataset.modulo === pagina) link.setAttribute("aria-current", "page");
-      else link.removeAttribute("aria-current");
-    });
-  }
-
-  // Calcolo quanto ingrandire la finestra partendo dalla posizione della scheda.
   function trasformazioneSlot(elemento) {
     const partenza = elemento.getBoundingClientRect();
     const arrivo = finestra.getBoundingClientRect();
@@ -709,56 +714,57 @@ function preparaInterfaccia() {
     return "translate(" + x + "px, " + y + "px) scale(" + partenza.width / arrivo.width + ", " + partenza.height / arrivo.height + ")";
   }
 
-  function apriModulo(evento) {
-    if (evento.button > 0 || evento.ctrlKey || evento.metaKey || evento.shiftKey) return;
-    evento.preventDefault();
-    if (distanzaTrascinata > 6 && evento.currentTarget.classList.contains("slot")) { distanzaTrascinata = 0; return; }
-    const elemento = slot.find(link => link.dataset.modulo === evento.currentTarget.dataset.modulo);
-    if (!elemento || chiusuraInCorso) return;
-    const nuovaFinestra = !finestra.open;
-    aggiornaMenu(elemento.dataset.modulo);
+  function apriModulo(elemento) {
+    if (finestra.open || chiusuraInCorso) return;
+    slotAperto = elemento;
+    const titolo = elemento.querySelector("h2").textContent;
+    document.getElementById("titolo-modulo").textContent = titolo;
+    contenuto.title = "Contenuto del modulo " + titolo;
     finestra.setAttribute("aria-busy", "true");
     const url = new URL(elemento.href);
     url.searchParams.set("modulo", "1");
     contenuto.src = url.href;
-    if (nuovaFinestra) {
-      finestra.showModal();
-      finestra.animate([{ transform: trasformazioneSlot(elemento), opacity: 0.25 }, { transform: "none", opacity: 1 }], { duration: pocoMovimento ? 0 : 600, easing: "cubic-bezier(.16,1,.3,1)" });
-    }
+    finestra.showModal();
+    finestra.animate(
+      [{ transform: trasformazioneSlot(elemento), opacity: 0.2 }, { transform: "none", opacity: 1 }],
+      { duration: pocoMovimento ? 0 : 680, easing: "cubic-bezier(.16,1,.3,1)" }
+    );
+    aggiornaStato();
   }
-  slot.forEach(elemento => elemento.addEventListener("click", apriModulo));
-  menu.forEach(elemento => elemento.addEventListener("click", apriModulo));
+
   contenuto.addEventListener("load", () => {
     finestra.setAttribute("aria-busy", "false");
-    // Se un link nella pagina cambia modulo, aggiorno anche il menu esterno.
+    // Il tasto Esc funziona anche quando il cursore è dentro il contenuto.
     try {
-      const paginaInterna = contenuto.contentDocument;
-      aggiornaMenu(paginaInterna.body.dataset.pagina);
-      // Esc funziona anche quando la tastiera è dentro la pagina o il gioco.
-      paginaInterna.addEventListener("keydown", evento => {
+      contenuto.contentDocument.addEventListener("keydown", evento => {
         if (evento.key === "Escape") chiudiModulo();
       });
-    } catch { /* Il sito legge solo le proprie pagine. */ }
+    } catch { /* Il progetto mostra soltanto le proprie pagine. */ }
   });
 
   async function chiudiModulo() {
     if (!finestra.open || chiusuraInCorso) return;
     chiusuraInCorso = true;
-    const animazione = finestra.animate([{ transform: "none", opacity: 1 }, { transform: trasformazioneSlot(slotAperto), opacity: 0 }], { duration: pocoMovimento ? 0 : 320, easing: "ease-in", fill: "forwards" });
+    const animazione = finestra.animate(
+      [{ transform: "none", opacity: 1 }, { transform: trasformazioneSlot(slotAperto), opacity: 0 }],
+      { duration: pocoMovimento ? 0 : 380, easing: "cubic-bezier(.7,0,.84,0)", fill: "forwards" }
+    );
     await animazione.finished;
     finestra.close();
     animazione.cancel();
-    // Svuotando la finestra fermo anche un'eventuale partita ancora in corso.
     contenuto.removeAttribute("src");
     chiusuraInCorso = false;
-    ripresa = performance.now() + 1200;
+    prossimoCambio = performance.now() + attesaAutomatica;
+    aggiornaStato();
   }
   document.getElementById("chiudi-modulo").addEventListener("click", chiudiModulo);
   finestra.addEventListener("cancel", evento => { evento.preventDefault(); chiudiModulo(); });
-  aggiornaCilindro();
-  requestAnimationFrame(ruota);
+  aggiornaSelezione();
+  disegnaCilindro();
+  aggiornaStato();
+  requestAnimationFrame(anima);
 }
 
-// Il CSV viene caricato come prima; il pannello si prepara quando l'HTML è pronto.
+// Il foglio continua a essere letto dalle funzioni delle singole pagine.
 window.addEventListener("DOMContentLoaded", preparaInterfaccia);
 avvia();

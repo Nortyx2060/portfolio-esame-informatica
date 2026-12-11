@@ -47,7 +47,7 @@ Nel foglio i campi di esempio hanno anche uno sfondo verde chiaro.
   Usa foto e materiali di altre persone solo se hai il permesso di pubblicarli.
 
 6. COME LEGGERE IL CODICE ALL'ESAME
-HTML: definisce menu, sezioni e contenitori vuoti. I testi personali non sono nell'HTML.
+HTML: definisce pannello, sezioni e contenitori vuoti. I testi personali non sono nell'HTML.
 CSS: sceglie sfondo scuro, colore blu, spazi, schede e sottolineature verdi.
 JavaScript, prima parte: fetch richiede il CSV; leggiCSV separa righe e celle;
 leggiFoglio usa le intestazioni per creare una lista di oggetti.
@@ -105,7 +105,7 @@ Gli strumenti di verifica sono locali e non sono necessari al funzionamento del 
 
 12. STATO DELLA CONSEGNA
 Le cinque pagine sono state aperte da un server locale e leggono i dati pubblici.
-Menu, immagini e sottolineature verdi sono stati controllati.
+Apertura dei moduli, immagini e sottolineature verdi sono state controllate.
 Una modifica temporanea al titolo Extra è apparsa sul sito; il titolo è stato ripristinato.
 Il gioco raggiunge la bandiera; monete, vite e riavvio sono stati verificati.
 Repository: https://github.com/Nortyx2060/portfolio-esame-informatica
@@ -113,49 +113,66 @@ Sito: https://nortyx2060.github.io/portfolio-esame-informatica/
 
 PANNELLO JARVIS - COME USARLO E SPIEGARLO
 
-All'ingresso il sito mostra cinque slot: Home, CV, Stage, Extra e Gioco.
-Gli slot ruotano lentamente intorno a un cilindro. Passando il mouse sulla
-scena, la rotazione si ferma; uscendo dalla scena, riparte.
-Trascina verso destra o sinistra oppure usa la rotellina per girare il cilindro.
-Puoi anche usare le frecce sotto le schede, i numeri o i tasti freccia.
-Clicca una scheda per ingrandirla e aprire il contenuto completo.
-Il menu della finestra permette di passare direttamente agli altri moduli.
-Pannello oppure Esc chiudono la finestra e riportano al cilindro.
+All'ingresso ci sono cinque pannelli: Home, CV, Stage, Extra e Gioco.
+Le schede sono più grandi, luminose e disegnate come superfici olografiche.
+Il carattere principale è Bahnschrift, già presente in Windows.
+
+SELEZIONE E MOUSE
+
+La selezione automatica porta al centro un modulo alla volta, ogni pochi secondi.
+Il movimento parte e si ferma gradualmente, senza lasciare il cilindro a metà.
+Solo la vera superficie di una scheda mette in pausa la selezione automatica.
+Il puntatore attraversa gli spazi vuoti, la griglia, gli anelli e le altre luci.
+Passando sul pannello laterale a destra o a sinistra, lo porti al centro.
+Puoi anche usare i numeri, le frecce oppure la rotellina sopra una scheda.
+Il movimento non è più libero: ogni comando seleziona un modulo preciso.
+
+APERTURA E USCITA
+
+Clicca il pannello centrale per ingrandirlo e aprirne il contenuto.
+La finestra aperta non contiene collegamenti agli altri moduli.
+Esci dal modulo oppure Esc ti riportano al cilindro; da lì scegli un'altra scheda.
+I collegamenti nella Home aperta portano soltanto alle sue passioni e competenze.
+Un progetto con un link esterno può ancora aprirsi in una nuova scheda del browser.
 
 COME FUNZIONA IL CODICE
 
-1. HTML: gli slot sono collegamenti veri alle cinque pagine.
-   Il dialog è la finestra che si apre; l'iframe mostra la pagina scelta.
-   Home e tutti gli altri moduli continuano a leggere Google Fogli con fetch.
+1. HTML: gli slot sono collegamenti alle cinque pagine.
+   Il dialog è la finestra che si apre; l'iframe mostra il modulo scelto.
+   Testi personali e contenuti delle pagine arrivano ancora da Google Fogli.
 
 2. CSS: perspective crea la profondità e translateZ allontana le schede
    dal centro. rotateY le dispone intorno al cilindro: 360 / 5 = 72 gradi.
-   Anelli, griglia e luci blu sono disegnati con bordi e sfumature CSS.
+   La luce, le righe sottili e i bordi disegnano l'effetto olografico.
 
-3. JavaScript: preparaInterfaccia ascolta il mouse e i pulsanti.
-   requestAnimationFrame aggiorna l'angolo. Sopra la scena il tempo non
-   fa più avanzare la rotazione; il trascinamento cambia l'angolo a mano.
+3. Mouse: la scena ha pointer-events: none; le schede hanno pointer-events: auto.
+   Solo le schede ricevono il passaggio del puntatore. Il loro contorno ritagliato
+   con clip-path coincide con la parte visibile, anche negli angoli.
 
-4. Apertura: apriModulo assegna all'iframe il collegamento della pagina,
+4. Movimento: seleziona sceglie un angolo preciso per il modulo richiesto.
+   requestAnimationFrame aggiorna l'angolo tra partenza e arrivo.
+   Una curva basata sul coseno rende graduali accelerazione e rallentamento.
+
+5. Apertura: apriModulo assegna all'iframe il collegamento della pagina,
    con ?modulo=1. Questo parametro evita di mostrare un secondo pannello.
    L'animazione ingrandisce la finestra dalla posizione della scheda.
 
-5. Chiusura: chiudiModulo riduce la finestra e svuota l'iframe.
+6. Chiusura: chiudiModulo riduce la finestra e svuota l'iframe.
    In questo modo anche il minigioco smette di girare quando lo chiudi.
-   La stessa funzione viene usata dal pulsante Pannello e dal tasto Esc.
+   La stessa funzione viene usata da Esci dal modulo e dal tasto Esc.
 
 DOVE MODIFICARE
 
-I dati personali, gli stage e le passioni restano nel Google Foglio originale.
+I dati personali, gli stage e le passioni si modificano nel Google Foglio originale.
 Nel tab Stage c'è una seconda riga per lo stage in programma: completala
 con azienda, periodo, attività e relazione quando avrai le informazioni.
-I campi sottolineati in verde restano esempi da personalizzare.
+I campi sottolineati in verde indicano gli esempi da personalizzare.
 Non cambiare l'ID del foglio o le intestazioni.
 Per i colori modifica le variabili all'inizio di style.css.
-La velocità automatica è il numero 0.007 nella funzione ruota di script.js:
-un valore minore fa girare gli slot più lentamente.
+Per le dimensioni cerca --larghezza-slot e --altezza-slot nello stesso file.
+attesaAutomatica in script.js indica i millisecondi di attesa tra due selezioni.
+durata, nella funzione seleziona, indica i millisecondi del singolo movimento.
 
+La grafica precedente è salvata in backup/prima-revisione-olografica.
 Lavori è stato tolto. I vecchi file sono archiviati in backup/sezione-lavori.
-La copia della grafica precedente è in backup/prima-jarvis.
-Le righe del Google Foglio mantengono le dimensioni compatte già impostate.
-Per leggere testi lunghi fai doppio clic sulla cella o usa la barra della formula.
+Per leggere testi lunghi nel foglio fai doppio clic sulla cella o usa la barra della formula.
