@@ -653,6 +653,11 @@ function avvisaConsole(dati, errore = false) {
   }
 }
 
+// Il giro automatico va verso angoli decrescenti: torno all'ultimo multiplo superato.
+function ultimoAllineamento(angolo) {
+  return Math.ceil(angolo / 72) * 72;
+}
+
 // ---------- TEMA: SCURO, CHIARO O SISTEMA ----------
 function preparaTema(incorporata) {
   const sistema = window.matchMedia("(prefers-color-scheme: dark)");
@@ -707,6 +712,7 @@ function preparaTema(incorporata) {
     document.body.appendChild(contenitore);
   }
   applica(preferenza);
+  requestAnimationFrame(() => document.documentElement.classList.add("tema-pronto"));
   sistema.addEventListener("change", () => applica(preferenza));
   window.addEventListener("storage", evento => { if (evento.key === "portfolio-tema") applica(evento.newValue); });
   return applica;
@@ -752,7 +758,7 @@ function preparaInterfaccia() {
   const fondale = document.getElementById("fondale-modulo");
   let angolo = 0, selezionata = 0, sopraScheda = false, trascinamento = null;
   let scorrimento = null, aperta = null, animazioneZoom = null, inTransizione = false;
-  let finePausa = 0, ignoraClic = 0, ultimoTempo = null;
+  let ignoraClic = 0, ultimoTempo = null, dissolvenza = null;
 
   function comunica(frame, tipo, valori = {}) {
     frame.contentWindow?.postMessage({ tipo, ...valori }, location.origin);
@@ -791,8 +797,36 @@ function preparaInterfaccia() {
   function seleziona(indice) {
     if (aperta || inTransizione) return;
     const destinazione = angolo + angoloBreve(-circolare(indice) * 72 - angolo);
-    scorrimento = { da: angolo, a: destinazione, inizio: performance.now(), durata: movimentoRidotto.matches ? 1 : 560 };
-    finePausa = performance.now() + 1800;
+    scorrimento = { tipo: "selezione", da: angolo, a: destinazione, inizio: performance.now(), durata: movimentoRidotto.matches ? 1 : 440 };
+  }
+  function aggiornaPassaggio(sopra, ritorna = true) {
+    if (aperta || trascinamento) return;
+    const entrata = sopra && !sopraScheda;
+    sopraScheda = sopra;
+    if (!sopra && scorrimento?.tipo === "ritorno") scorrimento = null;
+    if (entrata && ritorna && scorrimento?.tipo !== "selezione") {
+      scorrimento = { tipo: "ritorno", da: angolo, a: ultimoAllineamento(angolo),
+        inizio: performance.now(), durata: movimentoRidotto.matches ? 1 : 320 };
+    }
+    pannello.classList.toggle("rotazione-in-pausa", sopra);
+  }
+  function mostraFondale(visibile) {
+    if (visibile) fondale.hidden = false;
+    const stile = getComputedStyle(fondale);
+    const partenza = { opacity: stile.opacity, backdropFilter: stile.backdropFilter };
+    dissolvenza?.cancel();
+    const arrivo = { opacity: visibile ? 1 : 0, backdropFilter: visibile ? "blur(4px)" : "blur(0px)" };
+    Object.assign(fondale.style, arrivo);
+    const effetto = fondale.animate([partenza, arrivo], {
+      duration: movimentoRidotto.matches ? 1 : 230, easing: "ease-out"
+    });
+    dissolvenza = effetto;
+    effetto.onfinish = () => {
+      if (dissolvenza !== effetto) return;
+      effetto.cancel();
+      dissolvenza = null;
+      if (!visibile) fondale.hidden = true;
+    };
   }
   function rettangoloAperto() {
     return { left: innerWidth / 2, top: innerHeight / 2, width: Math.min(1740, innerWidth - 64), height: innerHeight - 64,
@@ -807,12 +841,20 @@ function preparaInterfaccia() {
     return { left: rettangolo.left + "px", top: rettangolo.top + "px", width: rettangolo.width + "px",
       height: rettangolo.height + "px", transform: rettangolo.transform };
   }
-  function animaScheda(scheda, da, a, finita) {
+  function rettangoloCorrente(scheda) {
+    const stile = getComputedStyle(scheda);
+    return { left: parseFloat(stile.left), top: parseFloat(stile.top),
+      width: parseFloat(stile.width), height: parseFloat(stile.height), transform: stile.transform };
+  }
+  function animaScheda(scheda, da, a, finita, chiusura = false) {
     inTransizione = true;
     const partenza = stileRettangolo(da), arrivo = stileRettangolo(a);
+    // Interrompo la vecchia animazione dopo averne letto la posizione visibile.
+    animazioneZoom?.cancel();
     Object.assign(scheda.style, arrivo);
     const animazione = scheda.animate([partenza, arrivo], {
-      duration: movimentoRidotto.matches ? 1 : 700, easing: "cubic-bezier(.22,.75,.22,1)", fill: "both"
+      duration: movimentoRidotto.matches ? 1 : chiusura ? 430 : 520,
+      easing: chiusura ? "cubic-bezier(.3,0,.2,1)" : "cubic-bezier(.2,.8,.2,1)", fill: "both"
     });
     animazioneZoom = animazione;
     animazione.onfinish = () => {
@@ -835,7 +877,7 @@ function preparaInterfaccia() {
     scheda.tabIndex = -1;
     scheda.style.zIndex = "3000";
     scheda.querySelector(".chiudi-scheda").hidden = false;
-    fondale.hidden = false;
+    mostraFondale(true);
     pannello.classList.add("modulo-attivo");
     document.body.classList.add("modulo-in-vista");
     frames.forEach(frame => {
@@ -852,35 +894,35 @@ function preparaInterfaccia() {
   }
   function chiudiModulo() {
     if (!aperta || aperta.classList.contains("in-chiusura")) return;
-    if (inTransizione && animazioneZoom) {
-      animazioneZoom.finish();
-      animazioneZoom.onfinish();
-    }
     const scheda = aperta, frame = scheda.querySelector("iframe");
+    // Anche durante l'apertura, la riduzione parte dal punto già raggiunto.
+    const attuale = rettangoloCorrente(scheda);
     comunica(frame, "portfolio-vista", { aperto: false });
     frame.setAttribute("aria-hidden", "true");
     frame.tabIndex = -1;
     scheda.classList.add("in-chiusura");
-    animaScheda(scheda, rettangoloAperto(), posizioneRitorno, () => {
+    pannello.classList.remove("modulo-attivo");
+    mostraFondale(false);
+    animaScheda(scheda, attuale, posizioneRitorno, () => {
       scheda.classList.remove("modulo-aperto", "in-chiusura");
       scheda.removeAttribute("role");
       scheda.removeAttribute("aria-modal");
       ["left", "top", "width", "height"].forEach(nome => scheda.style.removeProperty(nome));
       scheda.querySelector(".chiudi-scheda").hidden = true;
       aperta = null;
-      fondale.hidden = true;
       pannello.classList.remove("modulo-attivo");
       document.body.classList.remove("modulo-in-vista");
       schede.forEach(altra => { altra.inert = false; });
       pannello.querySelector(".barra-sistema").inert = false;
       pannello.querySelector(".controlli-pannello").inert = false;
       selettori.forEach(bottone => bottone.disabled = false);
-      finePausa = performance.now() + 1600;
-      sopraScheda = scheda.matches(":hover");
+      sopraScheda = false;
+      aggiornaPassaggio(schede.some(altra => altra.matches(":hover")), false);
       disegnaCilindro();
       scheda.focus({ preventScroll: true });
-    });
+    }, true);
   }
+  fondale.addEventListener("click", chiudiModulo);
 
   // La larghezza interna resta 1440px: l'anteprima è la stessa pagina rimpicciolita.
   const osservatore = new ResizeObserver(voci => {
@@ -888,8 +930,6 @@ function preparaInterfaccia() {
   });
   schede.forEach((scheda, indice) => {
     osservatore.observe(scheda.querySelector(".cornice-pagina"));
-    scheda.addEventListener("pointerenter", () => { sopraScheda = true; });
-    scheda.addEventListener("pointerleave", () => { sopraScheda = false; });
     scheda.addEventListener("click", evento => {
       if (evento.target.closest(".chiudi-scheda")) { chiudiModulo(); return; }
       if (!aperta) apriModulo(scheda);
@@ -902,6 +942,12 @@ function preparaInterfaccia() {
     frames[indice].addEventListener("load", () => {
       comunica(frames[indice], "portfolio-tema", { valore: (() => { try { return localStorage.getItem("portfolio-tema") || "scuro"; } catch { return "scuro"; } })() });
     });
+  });
+  scena.addEventListener("pointerover", evento => {
+    if (evento.target.closest(".slot")) aggiornaPassaggio(true);
+  });
+  scena.addEventListener("pointerout", evento => {
+    if (!evento.relatedTarget?.closest?.(".slot")) aggiornaPassaggio(false);
   });
   scena.addEventListener("pointerdown", evento => {
     if (evento.button !== 0 || aperta || !evento.target.closest(".slot")) return;
@@ -980,7 +1026,7 @@ function preparaInterfaccia() {
         angolo = scorrimento.da + (scorrimento.a - scorrimento.da) * curva;
         if (t === 1) scorrimento = null;
         disegnaCilindro();
-      } else if (!sopraScheda && !trascinamento && tempo > finePausa && !movimentoRidotto.matches) {
+      } else if (!sopraScheda && !trascinamento && !movimentoRidotto.matches) {
         angolo -= trascorso * .007;
         disegnaCilindro();
       }
@@ -998,24 +1044,32 @@ function preparaInterfaccia() {
   function terminaAvvio() {
     if (avvioTerminato) return;
     avvioTerminato = true;
+    pannello.classList.remove("console-in-avvio");
     avvio.classList.add("avvio-terminato");
-    setTimeout(() => { avvio.hidden = true; }, movimentoRidotto.matches ? 1 : 650);
-    finePausa = performance.now() + 700;
+    setTimeout(() => { avvio.hidden = true; }, movimentoRidotto.matches ? 1 : 420);
   }
   function aggiornaAvvio() {
     if (avvioTerminato) return;
     const tempo = performance.now() - inizioAvvio;
-    const percentuale = Math.min(96, 10 + Math.min(tempo / 50, 36) + archivi.size * 10);
+    const percentuale = Math.min(97, Math.min(tempo / 34, 52) + archivi.size * 9);
     scriviConsole("percentuale-avvio", Math.round(percentuale) + "%");
     scriviConsole("archivi-avvio", archivi.size + " / 5 ARCHIVI");
     scriviConsole("stato-avvio", tempo < 600 ? "Preparazione della console…" : archivi.size < 5 ? "Lettura dei contenuti da Google Fogli…" : "Ologrammi pronti. Benvenuto.");
     document.getElementById("progresso-avvio").style.width = percentuale + "%";
-    if ((archivi.size === 5 && tempo > 1700) || tempo > 4800 || movimentoRidotto.matches) {
+    avvio.style.setProperty("--carica", percentuale);
+    document.getElementById("traccia-avvio").setAttribute("aria-valuenow", Math.round(percentuale));
+    avvio.querySelector("[data-fase='console']").classList.toggle("fase-pronta", tempo > 350);
+    avvio.querySelector("[data-fase='archivi']").classList.toggle("fase-pronta", archivi.size === 5 && errori.size === 0);
+    avvio.querySelector("[data-fase='pannelli']").classList.toggle("fase-pronta", archivi.size === 5 && tempo > 1000);
+    if ((archivi.size === 5 && tempo > 1900) || tempo > 4300 || movimentoRidotto.matches) {
       scriviConsole("percentuale-avvio", "100%");
       document.getElementById("progresso-avvio").style.width = "100%";
+      avvio.style.setProperty("--carica", 100);
+      document.getElementById("traccia-avvio").setAttribute("aria-valuenow", "100");
       terminaAvvio();
     } else setTimeout(aggiornaAvvio, 100);
   }
+  pannello.classList.add("console-in-avvio");
   document.getElementById("salta-avvio").addEventListener("click", terminaAvvio);
   window.addEventListener("message", evento => {
     if (evento.origin !== location.origin) return;

@@ -119,22 +119,31 @@ L'iframe non viene sostituito né ricaricato quando apri o chiudi il modulo.
 La larghezza interna resta 1440 pixel. ResizeObserver legge la larghezza della
 cornice e calcola la scala: larghezza della cornice divisa per 1440.
 Lo zoom anima posizione, dimensioni e inclinazione dello stesso elemento.
+L'apertura dura 520 millisecondi, la chiusura 430; la dissolvenza del fondale 230.
+Se premi Esc durante l'apertura, la riduzione parte dalla posizione già raggiunta,
+senza completare prima l'ingrandimento. Puoi chiudere con Torna alla console,
+con Esc o cliccando sullo sfondo esterno alla scheda.
 La pagina mantiene contenuti, scorrimento e, nel gioco, la partita in corso.
 
 La posizione delle schede dipende da seno e coseno dell'angolo del cilindro.
 Quelle dietro sono più piccole, più alte e meno illuminate, ma rimangono visibili.
 Lo spessore, le ombre e le orbite rafforzano l'illusione di profondità.
 Il giro automatico usa 0.007 gradi per millisecondo, come nella versione precedente.
-Si ferma quando il puntatore entra in una scheda e riparte quando esce.
+Quando il puntatore entra in una scheda, il cilindro torna all'ultimo allineamento
+superato e si ferma. ultimoAllineamento calcola il multiplo di 72 gradi precedente
+nel senso di rotazione. Il piccolo ritorno dura 320 millisecondi.
+Quando il puntatore esce dalle schede, il giro riparte subito, senza attese.
 Trascina con il tasto sinistro: al rilascio il cilindro allinea una scheda.
 Un trascinamento non viene interpretato come un clic per aprire il modulo.
 Frecce, selettori numerati e rotellina scelgono una scheda con uno scatto animato.
-Clicca una scheda per entrare; Console oppure Esc la riportano alla posizione iniziale.
+Clicca una scheda per entrare; Torna alla console oppure Esc la riportano alla posizione iniziale.
 Per cambiare sezione devi prima chiudere quella aperta.
+Lo stato di rotazione, le istruzioni e il numero del modulo occupano tre aree separate.
 
 IL NUOVO AVVIO
 
-Gli anelli luminosi sono un'animazione grafica in stile JARVIS.
+Il reattore luminoso ha orbite inclinate, tacche, un anello di avanzamento e tre fasi.
+Sono elementi grafici in stile JARVIS realizzati con HTML e CSS.
 Il conteggio degli archivi indica quante pagine hanno risposto.
 L'avvio si chiude dopo il caricamento o dopo un massimo di pochi secondi.
 Puoi saltarlo con Entra nella console. Gli errori dei fogli restano visibili nei moduli.
@@ -149,6 +158,11 @@ Sistema segue la preferenza di colore del computer e i suoi cambiamenti.
 La scelta viene salvata in localStorage del browser, senza inviarla a un server.
 Il tema si applica alla console e a tutte le pagine incorporate.
 Le variabili CSS all'inizio di style.css raccolgono i colori.
+Le dichiarazioni @property consentono di interpolare i colori anche nei gradienti.
+Il cambio di tema dura 240 millisecondi. Il fondale dei moduli usa una dissolvenza
+più breve e un'ombreggiatura leggera, diversa per tema chiaro e tema scuro.
+Il logo della scuola è bianco e trasparente: il suo riquadro ha uno sfondo blu
+scuro anche nel tema chiaro, così non si confonde con uno sfondo bianco.
 
 DATI DEL CRUSCOTTO E FOTO DEGLI OLOGRAMMI
 

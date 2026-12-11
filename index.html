@@ -6,20 +6,39 @@
   <meta name="description" content="Portfolio scolastico per l'esame del percorso di operatore informatico.">
   <title>Home · Portfolio informatico</title>
   <link rel="icon" href="img/icona.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="style.css?v=console-5">
-  <script src="script.js?v=console-5" defer></script>
+  <link rel="stylesheet" href="style.css?v=console-6">
+  <script src="script.js?v=console-6" defer></script>
 </head>
 <body data-pagina="home">
   <!-- Ogni anteprima contiene già la pagina che verrà ingrandita. -->
   <section id="pannello" class="pannello" aria-labelledby="titolo-pannello" hidden>
-    <div id="avvio-sistema" class="avvio-sistema" role="status" aria-label="Avvio della console" hidden>
-      <div class="nucleo-avvio" aria-hidden="true"><div></div><div></div><span>P</span></div>
-      <p class="etichetta">INTERFACCIA PERSONALE / INIZIALIZZAZIONE</p>
-      <h2>Il tuo accesso<br>al mio universo.</h2>
-      <p id="stato-avvio">Preparazione della console…</p>
-      <div class="traccia-avvio"><div id="progresso-avvio"></div></div>
-      <p class="log-avvio"><span id="percentuale-avvio">10%</span><span id="archivi-avvio">0 / 5 ARCHIVI</span></p>
-      <button id="salta-avvio" type="button">Entra nella console <span aria-hidden="true">↗</span></button>
+    <div id="avvio-sistema" class="avvio-sistema" aria-label="Avvio della console" hidden>
+      <div class="intestazione-avvio"><span class="firma-avvio">P<span>.</span></span><span>PORTFOLIO / INTERFACCIA PERSONALE</span><span class="segnale-avvio">INIZIALIZZAZIONE</span></div>
+      <div class="console-avvio">
+        <div class="reattore-avvio">
+          <div class="orbita-avvio prima" aria-hidden="true"></div><div class="orbita-avvio seconda" aria-hidden="true"></div>
+          <div class="nucleo-avvio">
+            <div class="anello-tacche" aria-hidden="true"></div><div class="anello-progresso" aria-hidden="true"></div><div class="anello-interno" aria-hidden="true"></div>
+            <div class="lettura-nucleo"><span id="percentuale-avvio">00<span>%</span></span><small>ACCESSO ALLA CONSOLE</small></div>
+          </div>
+          <span class="coordinata-avvio sinistra" aria-hidden="true">P / 01</span><span class="coordinata-avvio destra" aria-hidden="true">05 / MODULI</span>
+          <div class="base-reattore" aria-hidden="true"></div>
+        </div>
+        <div class="contenuto-avvio">
+          <p class="etichetta">CONNESSIONE AL MIO MONDO</p>
+          <h2>Ogni percorso<br>ha un punto<br>di <span>accesso.</span></h2>
+          <p id="stato-avvio" role="status">Preparazione della console…</p>
+          <div class="fasi-avvio" aria-label="Fasi di caricamento">
+            <div data-fase="console"><span>01</span><p>Console grafica</p><i aria-hidden="true"></i></div>
+            <div data-fase="archivi"><span>02</span><p>Archivi del portfolio</p><i aria-hidden="true"></i></div>
+            <div data-fase="pannelli"><span>03</span><p>Pannelli olografici</p><i aria-hidden="true"></i></div>
+          </div>
+          <div id="traccia-avvio" class="traccia-avvio" role="progressbar" aria-label="Preparazione dell’interfaccia" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="progresso-avvio"></div></div>
+          <p class="log-avvio"><span>CONNESSIONE AI CONTENUTI</span><span id="archivi-avvio">0 / 5 ARCHIVI</span></p>
+          <button id="salta-avvio" type="button">Entra nella console <span aria-hidden="true">↗</span></button>
+        </div>
+      </div>
+      <div class="base-avvio" aria-hidden="true"><span>IDENTITÀ / PERCORSO / ESPERIENZE</span><span>HTML · CSS · JAVASCRIPT</span></div>
     </div>
     <header class="barra-sistema">
       <a class="marchio-sistema" href="index.html" aria-label="Console del portfolio"><span class="logo-sistema">P<span aria-hidden="true">.</span></span><span>PORTFOLIO<small>PERSONAL CONTROL INTERFACE</small></span></a>
@@ -63,40 +82,40 @@
           <article class="slot" data-modulo="home" tabindex="0" aria-label="Modulo Home">
             <div class="slot-retro" aria-hidden="true"></div><div class="slot-spessore" aria-hidden="true"></div>
             <div class="slot-superficie">
-              <header class="slot-testata"><div class="simbolo-modulo" aria-hidden="true">⌂</div><div><span class="seriale-slot">ARCHIVIO / 01</span><h2>Home</h2></div><button class="chiudi-scheda" type="button" aria-label="Chiudi Home e torna alla console" hidden>Console <span aria-hidden="true">×</span></button><span class="stato-slot">LIVE</span></header>
-              <div class="cornice-pagina"><iframe class="pagina-reale" data-src="index.html?modulo=1&amp;anteprima=1&amp;v=console-5" title="Pagina Home" tabindex="-1" aria-hidden="true"></iframe><span class="velo-anteprima" aria-hidden="true"></span></div>
+              <header class="slot-testata"><div class="simbolo-modulo" aria-hidden="true">⌂</div><div><span class="seriale-slot">ARCHIVIO / 01</span><h2>Home</h2></div><button class="chiudi-scheda" type="button" aria-label="Chiudi Home e torna alla console" title="Torna alla console (Esc)" aria-keyshortcuts="Escape" hidden><span class="icona-ritorno" aria-hidden="true">↙</span><span class="testo-ritorno">Torna alla console<small>Riduci il pannello</small></span><span class="croce-chiusura" aria-hidden="true">×</span></button><span class="stato-slot">LIVE</span></header>
+              <div class="cornice-pagina"><iframe class="pagina-reale" data-src="index.html?modulo=1&amp;anteprima=1&amp;v=console-6" title="Pagina Home" tabindex="-1" aria-hidden="true"></iframe><span class="velo-anteprima" aria-hidden="true"></span></div>
               <footer class="slot-piede"><div><p>Identità, passioni e competenze</p><div id="dati-slot-home" class="slot-dati">Contenuti da Google Fogli</div></div><button class="apri-scheda" type="button" aria-label="Apri Home">↗</button><span class="nota-modulo">ESC / TORNA ALLA CONSOLE</span></footer>
             </div>
           </article>
           <article class="slot" data-modulo="cv" tabindex="0" aria-label="Modulo CV">
             <div class="slot-retro" aria-hidden="true"></div><div class="slot-spessore" aria-hidden="true"></div>
             <div class="slot-superficie">
-              <header class="slot-testata"><div class="simbolo-modulo" aria-hidden="true">≡</div><div><span class="seriale-slot">ARCHIVIO / 02</span><h2>CV</h2></div><button class="chiudi-scheda" type="button" aria-label="Chiudi CV e torna alla console" hidden>Console <span aria-hidden="true">×</span></button><span class="stato-slot">LIVE</span></header>
-              <div class="cornice-pagina"><iframe class="pagina-reale" data-src="cv.html?modulo=1&amp;anteprima=1&amp;v=console-5" title="Pagina CV" tabindex="-1" aria-hidden="true"></iframe><span class="velo-anteprima" aria-hidden="true"></span></div>
+              <header class="slot-testata"><div class="simbolo-modulo" aria-hidden="true">≡</div><div><span class="seriale-slot">ARCHIVIO / 02</span><h2>CV</h2></div><button class="chiudi-scheda" type="button" aria-label="Chiudi CV e torna alla console" title="Torna alla console (Esc)" aria-keyshortcuts="Escape" hidden><span class="icona-ritorno" aria-hidden="true">↙</span><span class="testo-ritorno">Torna alla console<small>Riduci il pannello</small></span><span class="croce-chiusura" aria-hidden="true">×</span></button><span class="stato-slot">LIVE</span></header>
+              <div class="cornice-pagina"><iframe class="pagina-reale" data-src="cv.html?modulo=1&amp;anteprima=1&amp;v=console-6" title="Pagina CV" tabindex="-1" aria-hidden="true"></iframe><span class="velo-anteprima" aria-hidden="true"></span></div>
               <footer class="slot-piede"><div><p>Il mio percorso di formazione</p><div id="dati-slot-cv" class="slot-dati">Contenuti da Google Fogli</div></div><button class="apri-scheda" type="button" aria-label="Apri CV">↗</button><span class="nota-modulo">ESC / TORNA ALLA CONSOLE</span></footer>
             </div>
           </article>
           <article class="slot" data-modulo="stage" tabindex="0" aria-label="Modulo Stage">
             <div class="slot-retro" aria-hidden="true"></div><div class="slot-spessore" aria-hidden="true"></div>
             <div class="slot-superficie">
-              <header class="slot-testata"><div class="simbolo-modulo" aria-hidden="true">▣</div><div><span class="seriale-slot">ARCHIVIO / 03</span><h2>Stage</h2></div><button class="chiudi-scheda" type="button" aria-label="Chiudi Stage e torna alla console" hidden>Console <span aria-hidden="true">×</span></button><span class="stato-slot">LIVE</span></header>
-              <div class="cornice-pagina"><iframe class="pagina-reale" data-src="stage.html?modulo=1&amp;anteprima=1&amp;v=console-5" title="Pagina Stage" tabindex="-1" aria-hidden="true"></iframe><span class="velo-anteprima" aria-hidden="true"></span></div>
+              <header class="slot-testata"><div class="simbolo-modulo" aria-hidden="true">▣</div><div><span class="seriale-slot">ARCHIVIO / 03</span><h2>Stage</h2></div><button class="chiudi-scheda" type="button" aria-label="Chiudi Stage e torna alla console" title="Torna alla console (Esc)" aria-keyshortcuts="Escape" hidden><span class="icona-ritorno" aria-hidden="true">↙</span><span class="testo-ritorno">Torna alla console<small>Riduci il pannello</small></span><span class="croce-chiusura" aria-hidden="true">×</span></button><span class="stato-slot">LIVE</span></header>
+              <div class="cornice-pagina"><iframe class="pagina-reale" data-src="stage.html?modulo=1&amp;anteprima=1&amp;v=console-6" title="Pagina Stage" tabindex="-1" aria-hidden="true"></iframe><span class="velo-anteprima" aria-hidden="true"></span></div>
               <footer class="slot-piede"><div><p>Esperienze nel mondo del lavoro</p><div id="dati-slot-stage" class="slot-dati">Contenuti da Google Fogli</div></div><button class="apri-scheda" type="button" aria-label="Apri Stage">↗</button><span class="nota-modulo">ESC / TORNA ALLA CONSOLE</span></footer>
             </div>
           </article>
           <article class="slot" data-modulo="extra" tabindex="0" aria-label="Modulo Extra">
             <div class="slot-retro" aria-hidden="true"></div><div class="slot-spessore" aria-hidden="true"></div>
             <div class="slot-superficie">
-              <header class="slot-testata"><div class="simbolo-modulo" aria-hidden="true">◇</div><div><span class="seriale-slot">ARCHIVIO / 04</span><h2>Extra</h2></div><button class="chiudi-scheda" type="button" aria-label="Chiudi Extra e torna alla console" hidden>Console <span aria-hidden="true">×</span></button><span class="stato-slot">LIVE</span></header>
-              <div class="cornice-pagina"><iframe class="pagina-reale" data-src="extra.html?modulo=1&amp;anteprima=1&amp;v=console-5" title="Pagina Extra" tabindex="-1" aria-hidden="true"></iframe><span class="velo-anteprima" aria-hidden="true"></span></div>
+              <header class="slot-testata"><div class="simbolo-modulo" aria-hidden="true">◇</div><div><span class="seriale-slot">ARCHIVIO / 04</span><h2>Extra</h2></div><button class="chiudi-scheda" type="button" aria-label="Chiudi Extra e torna alla console" title="Torna alla console (Esc)" aria-keyshortcuts="Escape" hidden><span class="icona-ritorno" aria-hidden="true">↙</span><span class="testo-ritorno">Torna alla console<small>Riduci il pannello</small></span><span class="croce-chiusura" aria-hidden="true">×</span></button><span class="stato-slot">LIVE</span></header>
+              <div class="cornice-pagina"><iframe class="pagina-reale" data-src="extra.html?modulo=1&amp;anteprima=1&amp;v=console-6" title="Pagina Extra" tabindex="-1" aria-hidden="true"></iframe><span class="velo-anteprima" aria-hidden="true"></span></div>
               <footer class="slot-piede"><div><p>Creatività e progetti personali</p><div id="dati-slot-extra" class="slot-dati">Contenuti da Google Fogli</div></div><button class="apri-scheda" type="button" aria-label="Apri Extra">↗</button><span class="nota-modulo">ESC / TORNA ALLA CONSOLE</span></footer>
             </div>
           </article>
           <article class="slot" data-modulo="gioco" tabindex="0" aria-label="Modulo Gioco">
             <div class="slot-retro" aria-hidden="true"></div><div class="slot-spessore" aria-hidden="true"></div>
             <div class="slot-superficie">
-              <header class="slot-testata"><div class="simbolo-modulo" aria-hidden="true">◈</div><div><span class="seriale-slot">ARCHIVIO / 05</span><h2>Gioco</h2></div><button class="chiudi-scheda" type="button" aria-label="Chiudi Gioco e torna alla console" hidden>Console <span aria-hidden="true">×</span></button><span class="stato-slot">LIVE</span></header>
-              <div class="cornice-pagina"><iframe class="pagina-reale" data-src="gioco.html?modulo=1&amp;anteprima=1&amp;v=console-5" title="Pagina Gioco" tabindex="-1" aria-hidden="true"></iframe><span class="velo-anteprima" aria-hidden="true"></span></div>
+              <header class="slot-testata"><div class="simbolo-modulo" aria-hidden="true">◈</div><div><span class="seriale-slot">ARCHIVIO / 05</span><h2>Gioco</h2></div><button class="chiudi-scheda" type="button" aria-label="Chiudi Gioco e torna alla console" title="Torna alla console (Esc)" aria-keyshortcuts="Escape" hidden><span class="icona-ritorno" aria-hidden="true">↙</span><span class="testo-ritorno">Torna alla console<small>Riduci il pannello</small></span><span class="croce-chiusura" aria-hidden="true">×</span></button><span class="stato-slot">LIVE</span></header>
+              <div class="cornice-pagina"><iframe class="pagina-reale" data-src="gioco.html?modulo=1&amp;anteprima=1&amp;v=console-6" title="Pagina Gioco" tabindex="-1" aria-hidden="true"></iframe><span class="velo-anteprima" aria-hidden="true"></span></div>
               <footer class="slot-piede"><div><p>Un piccolo mondo interattivo</p><div id="dati-slot-gioco" class="slot-dati">Contenuti da Google Fogli</div></div><button class="apri-scheda" type="button" aria-label="Apri Gioco">↗</button><span class="nota-modulo">ESC / TORNA ALLA CONSOLE</span></footer>
             </div>
           </article>
@@ -114,7 +133,11 @@
       </div>
       <button id="ruota-destra" class="freccia-cilindro" type="button" aria-label="Modulo successivo"><span aria-hidden="true">›</span></button>
     </nav>
-    <div class="base-sistema"><span id="stato-rotazione">ROTAZIONE AUTOMATICA</span><p>Trascina per esplorare <span>·</span> clicca un modulo per entrare</p><span id="indice-attivo">01 / 05</span></div>
+    <div class="base-sistema">
+      <div class="stato-movimento"><i aria-hidden="true"></i><span id="stato-rotazione" role="status">ROTAZIONE AUTOMATICA</span></div>
+      <p class="istruzioni-console"><span>↔ Trascina per esplorare</span><span>↗ Clicca un modulo per entrare</span></p>
+      <div class="posizione-console"><span>MODULO</span><strong id="indice-attivo">01 / 05</strong></div>
+    </div>
     <div id="fondale-modulo" class="fondale-modulo" hidden></div>
   </section>
   <a class="salta-contenuto" href="#contenuto">Vai al contenuto</a>
@@ -159,3 +182,5 @@
   </footer>
 </body>
 </html>
+
+
