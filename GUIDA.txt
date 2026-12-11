@@ -131,7 +131,11 @@ Lo spessore, le ombre e le orbite rafforzano l'illusione di profondità.
 Il giro automatico usa 0.007 gradi per millisecondo, come nella versione precedente.
 Quando il puntatore entra in una scheda, il cilindro torna all'ultimo allineamento
 superato e si ferma. ultimoAllineamento calcola il multiplo di 72 gradi precedente
-nel senso di rotazione. Il piccolo ritorno dura 320 millisecondi.
+nel senso di rotazione. Il ritorno dura da 560 a 1100 millisecondi, in base alla distanza.
+angoloRitorno usa una curva graduale: conserva all'inizio la velocità del cilindro,
+poi inverte dolcemente il movimento e arriva alla destinazione con velocità zero.
+In questo modo il giro non cambia direzione di colpo e non si ferma con uno scatto.
+velocitaAngolare misura la variazione di angolo tra due fotogrammi, divisa per il tempo.
 Quando il puntatore esce dalle schede, il giro riparte subito, senza attese.
 Trascina con il tasto sinistro: al rilascio il cilindro allinea una scheda.
 Un trascinamento non viene interpretato come un clic per aprire il modulo.

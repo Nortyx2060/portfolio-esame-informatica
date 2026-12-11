@@ -658,6 +658,15 @@ function ultimoAllineamento(angolo) {
   return Math.ceil(angolo / 72) * 72;
 }
 
+// Il ritorno conserva la velocità iniziale e arriva fermo, senza frenate brusche.
+function angoloRitorno(movimento, progresso) {
+  const t = Math.max(0, Math.min(1, progresso));
+  const curva = t * t * t * (10 + t * (-15 + 6 * t));
+  const inerzia = t * Math.pow(1 - t, 3) * (1 + 3 * t);
+  return movimento.da + (movimento.a - movimento.da) * curva +
+    movimento.velocita * movimento.durata * inerzia;
+}
+
 // ---------- TEMA: SCURO, CHIARO O SISTEMA ----------
 function preparaTema(incorporata) {
   const sistema = window.matchMedia("(prefers-color-scheme: dark)");
@@ -758,7 +767,7 @@ function preparaInterfaccia() {
   const fondale = document.getElementById("fondale-modulo");
   let angolo = 0, selezionata = 0, sopraScheda = false, trascinamento = null;
   let scorrimento = null, aperta = null, animazioneZoom = null, inTransizione = false;
-  let ignoraClic = 0, ultimoTempo = null, dissolvenza = null;
+  let ignoraClic = 0, ultimoTempo = null, dissolvenza = null, velocitaAngolare = 0;
 
   function comunica(frame, tipo, valori = {}) {
     frame.contentWindow?.postMessage({ tipo, ...valori }, location.origin);
@@ -805,8 +814,11 @@ function preparaInterfaccia() {
     sopraScheda = sopra;
     if (!sopra && scorrimento?.tipo === "ritorno") scorrimento = null;
     if (entrata && ritorna && scorrimento?.tipo !== "selezione") {
-      scorrimento = { tipo: "ritorno", da: angolo, a: ultimoAllineamento(angolo),
-        inizio: performance.now(), durata: movimentoRidotto.matches ? 1 : 320 };
+      const destinazione = ultimoAllineamento(angolo);
+      // Un percorso più lungo ha più tempo: il ritorno non scatta verso il centro.
+      const durata = Math.max(560, Math.min(1100, 520 + Math.abs(destinazione - angolo) * 8));
+      scorrimento = { tipo: "ritorno", da: angolo, a: destinazione, velocita: velocitaAngolare,
+        inizio: performance.now(), durata: movimentoRidotto.matches ? 1 : durata };
     }
     pannello.classList.toggle("rotazione-in-pausa", sopra);
   }
@@ -1019,11 +1031,16 @@ function preparaInterfaccia() {
   function anima(tempo) {
     const trascorso = Math.min(32, ultimoTempo === null ? 0 : tempo - ultimoTempo);
     ultimoTempo = tempo;
+    const angoloPrecedente = angolo;
     if (!aperta && !document.hidden && avvioTerminato) {
       if (scorrimento) {
-        const t = Math.min(1, (tempo - scorrimento.inizio) / scorrimento.durata);
-        const curva = 1 - Math.pow(1 - t, 3);
-        angolo = scorrimento.da + (scorrimento.a - scorrimento.da) * curva;
+        const t = Math.max(0, Math.min(1, (tempo - scorrimento.inizio) / scorrimento.durata));
+        if (scorrimento.tipo === "ritorno") {
+          angolo = angoloRitorno(scorrimento, t);
+        } else {
+          const curva = 1 - Math.pow(1 - t, 3);
+          angolo = scorrimento.da + (scorrimento.a - scorrimento.da) * curva;
+        }
         if (t === 1) scorrimento = null;
         disegnaCilindro();
       } else if (!sopraScheda && !trascinamento && !movimentoRidotto.matches) {
@@ -1031,6 +1048,7 @@ function preparaInterfaccia() {
         disegnaCilindro();
       }
     }
+    if (trascorso > 0) velocitaAngolare = (angolo - angoloPrecedente) / trascorso;
     scriviConsole("stato-rotazione", aperta ? "MODULO APERTO" : trascinamento?.mosso ? "ESPLORAZIONE MANUALE" : sopraScheda ? "ROTAZIONE IN PAUSA" : "ROTAZIONE AUTOMATICA");
     requestAnimationFrame(anima);
   }
