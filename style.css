@@ -57,6 +57,13 @@ img { display: block; max-width: 100%; }
 .avviso-esempi { color: var(--verde); font-size: 12px; padding: 9px 16px; }
 .salta-contenuto { position: fixed; z-index: 9999; top: 8px; left: 8px; transform: translateY(-160%); background: var(--carta); padding: 12px; }
 .salta-contenuto:focus { transform: none; }
+.apertura-da-file { min-height: 100vh; display: grid; align-items: center; }
+.guida-avvio-locale { width: min(760px,calc(100% - 80px)); padding: 46px; border: 1px solid var(--bordo); border-radius: 24px 4px 24px 4px; background: var(--pannello); box-shadow: 0 25px 60px var(--ombra); }
+.guida-avvio-locale h1 { font-size: 40px; margin: 18px 0 24px; }
+.guida-avvio-locale > p:not(.occhiello) { color: var(--secondario); }
+.guida-avvio-locale ol { margin: 25px 0; padding-left: 22px; }
+.guida-avvio-locale li { padding: 7px 0 7px 7px; }
+.guida-avvio-locale li::marker { color: var(--blu); }
 /* Nessuna trasformazione sui contenitori: lo zoom resta nello stesso elemento. */
 .vista-pannello { overflow: hidden; }
 .vista-pannello > .intestazione, .vista-pannello > main, .vista-pannello > footer, .vista-pannello > .salta-contenuto { display: none; }

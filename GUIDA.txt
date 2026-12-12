@@ -5,12 +5,21 @@ index.html = pannello 3D e Home; cv.html = curriculum; stage.html = stage;
 extra.html = progetti personali;
 gioco.html = minigioco. Tutte le pagine usano style.css e script.js.
 Le immagini sono nella cartella img. Non servono framework o librerie.
+AVVIA_SITO.cmd avvia il sito sul PC; server.cjs e' il piccolo server locale.
+Sono rimossi backup delle vecchie versioni, ZIP duplicati e strumenti temporanei.
 
 2. COME APRIRE IL SITO
-In Visual Studio Code, fai clic destro su index.html e scegli Open with Live Server.
-Apri il sito da http://localhost o http://127.0.0.1, non facendo doppio clic sul file.
-Se hai Node installato puoi anche eseguire: node strumenti/server.cjs
-e aprire http://127.0.0.1:5500/ nel browser.
+Fai doppio clic su AVVIA_SITO.cmd. Il browser si apre all'indirizzo locale corretto.
+Lascia aperta la finestra del server mentre usi il sito; chiudila quando hai finito.
+L'avvio usa Node.js oppure il componente Node incluso nell'app Codex, che il
+comando cerca automaticamente. Serve Internet per leggere Google Fogli.
+In alternativa, in Visual Studio Code fai clic destro su index.html e scegli
+Open with Live Server. Dal terminale puoi anche eseguire: node server.cjs
+e aprire nel browser l'indirizzo stampato nella finestra.
+La prima porta e' 5500; se e' occupata il server ne sceglie una libera fino a 5510.
+Non aprire index.html con un doppio clic: usa file://, che puo' bloccare la lettura
+del foglio e i messaggi tra le schede. Il sito ora mostra istruzioni specifiche
+per questa situazione invece di segnalare un errore generico di Google Fogli.
 
 3. DOVE MODIFICARE I CONTENUTI
 https://docs.google.com/spreadsheets/d/1IxgKrVoTP86rT9Ef6wdsmF7xWVp5WCf37i9ucR5rYNs/edit
@@ -78,7 +87,9 @@ I pulsanti delle schede compaiono solo per link http:// o https:// validi.
 
 9. GITHUB PAGES
 Carica nella radice di un repository pubblico i cinque HTML, style.css, script.js,
-.nojekyll e l'intera cartella img, compreso fonti.txt. Non caricare backup o strumenti.
+.nojekyll e l'intera cartella img, compreso fonti.txt. Conserva nel repository
+anche AVVIA_SITO.cmd e server.cjs per l'avvio sul PC; GitHub Pages non li esegue
+e pubblica il sito usando direttamente i file HTML, CSS e JavaScript.
 Nel repository apri Settings > Pages > Deploy from a branch > main > /(root) > Save.
 Aspetta il completamento della pubblicazione e apri il collegamento restituito da GitHub.
 Non servono comandi di compilazione. Il file .gitignore esclude le copie di lavoro.
@@ -100,8 +111,8 @@ Prova a spiegare una chiamata a campo, poi cambia il titolo di una scheda nel fo
 Modifica --blu in style.css e osserva cosa cambia. Infine cambia vite da 3 a 4 nel
 tab Gioco, ricarica e spiega perché non hai dovuto modificare il JavaScript.
 
-Le copie dei file iniziali e dei dati originali sono in backup, esclusa dalla pubblicazione.
-Gli strumenti di verifica sono locali e non sono necessari al funzionamento del sito.
+La cartella conserva una sola versione del sito. La cronologia delle versioni
+pubblicate rimane nel repository GitHub.
 
 12. STATO DELLA CONSEGNA
 Le cinque pagine sono state aperte da un server locale e leggono i dati pubblici.
@@ -194,4 +205,3 @@ Questo evita di scaricare di nuovo CV, Stage, Extra e Gioco solo per i riepilogh
 Il minigioco disegna il livello nell'anteprima ma resta in pausa.
 Aprendo il modulo riparte; chiudendolo si ferma e conserva lo stato.
 Il foglio, le intestazioni e le sottolineature verdi funzionano come prima.
-La versione precedente è conservata in backup/prima-console-olografica.

@@ -551,8 +551,43 @@ function cicloGioco(tempo) {
   requestAnimationFrame(cicloGioco);
 }
 
+// Con file:// le regole del browser possono bloccare dati e comunicazione tra pagine.
+function aperturaDaFile() {
+  return typeof location !== "undefined" && location.protocol === "file:";
+}
+
+function mostraGuidaLocale() {
+  const guida = document.createElement("main");
+  guida.className = "guida-avvio-locale";
+  const etichetta = document.createElement("p");
+  etichetta.className = "occhiello";
+  etichetta.textContent = "AVVIO DEL PORTFOLIO";
+  const titolo = document.createElement("h1");
+  titolo.textContent = "Apri il sito dal suo avvio locale.";
+  const spiegazione = document.createElement("p");
+  spiegazione.textContent = "Hai aperto un file HTML con un doppio clic. Questa modalità usa file:// e può bloccare Google Fogli e le schede del sito.";
+  const passi = document.createElement("ol");
+  for (const testo of [
+    "Torna nella cartella del progetto.",
+    "Fai doppio clic su AVVIA_SITO.cmd: apre il sito tramite un server locale.",
+    "Lascia aperta la finestra del server mentre usi il portfolio."
+  ]) {
+    const passo = document.createElement("li");
+    passo.textContent = testo;
+    passi.appendChild(passo);
+  }
+  const nota = document.createElement("p");
+  nota.className = "nota";
+  nota.textContent = "Serve Internet per leggere Google Fogli. Puoi anche aprire index.html da Visual Studio Code con Live Server.";
+  guida.append(etichetta, titolo, spiegazione, passi, nota);
+  document.title = "Come avviare il portfolio";
+  document.body.className = "apertura-da-file";
+  document.body.replaceChildren(guida);
+}
+
 // ---------- AVVIO: IL BODY INDICA QUALE PAGINA CARICARE ----------
 async function avvia() {
+  if (aperturaDaFile()) return;
   const stato = document.getElementById("stato-caricamento");
   const home = leggiFoglio("Home");
   home.then(mostraContatti).catch(() => { document.getElementById("errore-contatti").hidden = false; });
@@ -729,6 +764,7 @@ function preparaTema(incorporata) {
 
 // ---------- PAGINE INCORPORATE E AVVIO DELLA CONSOLE ----------
 function preparaInterfaccia() {
+  if (aperturaDaFile()) { mostraGuidaLocale(); return; }
   const parametri = new URLSearchParams(location.search);
   const incorporata = parametri.get("modulo") === "1";
   const applicaTema = preparaTema(incorporata);
